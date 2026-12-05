@@ -1,6 +1,6 @@
 package net.syrupstudios.syruplibrary.config;
 
-import net.syrupstudios.syruplibrary.loaders.Platform;
+import net.syrupstudios.syruplibrary.api.internal.SyrupBridge;
 
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -59,6 +59,6 @@ public final class SyrupConfigManager {
 
     private static final class Holder {
         private static final SyrupConfigManager INSTANCE =
-                new SyrupConfigManager(Platform.INSTANCE.configDirectory());
+                new SyrupConfigManager(SyrupBridge.get().configDirectory());
     }
 }

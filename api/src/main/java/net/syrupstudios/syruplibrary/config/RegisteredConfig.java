@@ -6,7 +6,6 @@ import net.syrupstudios.syruplibrary.config.diagnostic.ConfigLoadResult;
 import net.syrupstudios.syruplibrary.config.diagnostic.ConfigSaveResult;
 import net.syrupstudios.syruplibrary.config.diagnostic.ConfigUpdateResult;
 import net.syrupstudios.syruplibrary.config.value.ConfigValue;
-import net.syrupstudios.syruplibrary.SyrupLibrary;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,7 +18,7 @@ import java.util.Objects;
 
 /** Runtime handle for one registered and initially loaded configuration. */
 public final class RegisteredConfig {
-    private static final Logger LOGGER = LoggerFactory.getLogger(SyrupLibrary.MOD_ID + "/config");
+    private static final Logger LOGGER = LoggerFactory.getLogger("syrup_library/config");
 
     private final ConfigSpec spec;
     private final Path path;

@@ -17,6 +17,7 @@ plugins {
 }
 
 rootProject.name = "syrup_library"
+include("api")
 
 stonecutter {
     create(rootProject) {
