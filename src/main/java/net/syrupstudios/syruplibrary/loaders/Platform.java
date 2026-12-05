@@ -31,4 +31,10 @@ public interface Platform {
 
     /** Creates a command permission predicate with the supplied vanilla fallback. */
     Predicate<CommandSourceStack> commandPermission(String modId, String node, boolean allowByDefault);
+
+    /**
+     * Creates a command permission predicate for {@code <modId>.<node>}. When no permission provider sets the
+     * node, the fallback decides.
+     */
+    Predicate<CommandSourceStack> commandPermission(String modId, String node, Predicate<CommandSourceStack> fallback);
 }

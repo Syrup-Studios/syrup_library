@@ -24,10 +24,32 @@ SyrupCommands.register("my_mod", commands -> {
 
 `everyone` uses the loader's default permission for all users. `admin` requires game-master permission by default. `command(name, access, extraRequirement, configure)` supports an additional source predicate.
 
+Every literal subcommand gets a permission node automatically. See [Permission nodes](#permission-nodes). Use `subcommandPermission(root, path, access)` only to give a subcommand a different default access.
+
 Call `subcommandPermission(root, path, access)` directly in the registration callback during initialization, then capture its result and pass it to the subcommand builder's `.requires(...)`. Do not call it inside the `configure` callback; that callback runs later when the command tree is built. The method also has an overload with an `extraRequirement` predicate. The root is one literal name. The path uses dot-separated literal names, such as `"set"` or `"config.set"`. Each node uses `<modId>.command.<root>.<path>`. Nodes are registered when this method is called, before Forge and NeoForge gather permission nodes. Duplicate nodes and collisions with declared root command nodes throw `IllegalArgumentException`.
 
 Brigadier checks the root requirement while traversing to a child. A child permission is independent, but it cannot grant access when the root requirement denies access. Both short aliases and namespaced commands use the same root and child requirements.
 
 The short overload uses the mod ID as the command namespace and enables both short and namespaced forms. A command named `home` is available as `/home` and `/my_mod:home`. The full overload lets you set the mod ID, namespace, whether to register namespaced commands, and whether to register the short alias. When namespaced commands are disabled, the short form is registered. When they are enabled, the namespaced form is always registered; the short form is registered only when aliases are enabled.
 
-Root permissions use `<modId>.command.<name>`. For both root and subcommand nodes, `EVERYONE` allows all users by default and `GAME_MASTERS` requires vanilla game-master permission by default. Fabric uses its permission API when available (`EVERYONE` level 0, `GAME_MASTERS` level 2); without that API it uses the vanilla fallback. Forge and NeoForge register boolean permission nodes whose fallback is allow for `EVERYONE` and game-master permission for `GAME_MASTERS`. Declare commands and subcommand permissions once during initialization. The library retains declarations for dispatch when the loader registers its command tree.
+Declare commands and subcommand permissions once during initialization. The library retains declarations for dispatch when the loader registers its command tree.
+
+## Permission nodes
+
+Each command declared through `SyrupCommands` has these nodes:
+
+| Node | Created by | Default when no permission mod sets it |
+|---|---|---|
+| `<modId>.command.<name>` | The root command declaration | `EVERYONE` allows all users. `GAME_MASTERS` requires vanilla game-master permission. |
+| `<modId>.command.<name>.<path>` | `subcommandPermission(root, path, access)` | The same rule as the root, using the given access. |
+| `<modId>.command.<name>.<path>` | Automatically, for every other literal subcommand | The subcommand's own `.requires(...)` result. Without one, the subcommand is allowed. |
+
+The path joins the literal names from the root to the subcommand with dots. For example, `/home set` in `my_mod` uses `my_mod.command.home.set`. Argument nodes keep their own requirement and are left out of the path, so `/home set <name> confirm` uses `my_mod.command.home.set.confirm`. Literals with characters other than lowercase letters, digits, `_` or `-` do not get a node. They keep their own requirement. A redirected node keeps its target, and the target's checks apply.
+
+A permission mod can set a node to allow or deny. When it sets nothing, the default in the table applies. A denied root hides all of its subcommands, whatever their nodes say.
+
+Each loader reads the nodes from a different source:
+
+- **Fabric up to 1.21.11:** the Fabric Permissions API (`fabric-permissions-api-v0`). Syrup Library does not bundle it. Permission mods such as LuckPerms ship it. Without it, the defaults apply.
+- **Fabric 26.1.2 and later:** Fabric API's permission API (`fabric-permission-api-v1`). Node keys use the form `<modId>:command.<path>`.
+- **Forge and NeoForge:** the loader's permission API. Syrup Library registers each node as a boolean node, so permission handlers such as LuckPerms list them.

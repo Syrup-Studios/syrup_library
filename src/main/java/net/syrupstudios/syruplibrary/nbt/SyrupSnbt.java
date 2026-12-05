@@ -1,11 +1,17 @@
 package net.syrupstudios.syruplibrary.nbt;
 
+import com.mojang.brigadier.LiteralMessage;
+import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.commands.arguments.CompoundTagArgument;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.TagParser;
 
 /** Utilities for formatting and parsing SNBT. */
 public final class SyrupSnbt {
+    private static final SimpleCommandExceptionType TRAILING_DATA =
+            new SimpleCommandExceptionType(new LiteralMessage("Unexpected trailing data"));
+
     private SyrupSnbt() {}
 
     /** Formats valid SNBT. Whitespace outside quoted strings is normalized. */
@@ -71,11 +77,13 @@ public final class SyrupSnbt {
 
     /** Parses a compound from SNBT and propagates Minecraft's syntax error. */
     public static CompoundTag parseCompound(String snbt) throws CommandSyntaxException {
-        //? if >=1.21.11 {
-        /*return TagParser.parseCompoundFully(snbt);
-        *///?} else {
-        return TagParser.parseTag(snbt);
-        //?}
+        // The argument parser has kept the same signature on every supported version. TagParser has not.
+        StringReader reader = new StringReader(snbt);
+        reader.skipWhitespace();
+        CompoundTag tag = CompoundTagArgument.compoundTag().parse(reader);
+        reader.skipWhitespace();
+        if (reader.canRead()) throw TRAILING_DATA.createWithContext(reader);
+        return tag;
     }
 
     private static void appendIndent(StringBuilder result, int indent) {

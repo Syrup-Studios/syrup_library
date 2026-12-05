@@ -19,11 +19,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Collection;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 /^* Forge implementation of shared loader services. ^/
 public final class ForgePlatformImpl implements Platform {
     private static final Map<String, PermissionNode<Boolean>> PERMISSION_NODES = new LinkedHashMap<>();
+    private static final Map<String, Predicate<CommandSourceStack>> FALLBACKS = new ConcurrentHashMap<>();
 
     @Override
     public boolean isModLoaded(String modId) {
@@ -59,6 +61,20 @@ public final class ForgePlatformImpl implements Platform {
         return source -> source.getEntity() instanceof ServerPlayer player
                 ? PermissionAPI.getPermission(player, permission)
                 : allowByDefault || source.hasPermission(Commands.LEVEL_GAMEMASTERS);
+    }
+
+    @Override
+    public Predicate<CommandSourceStack> commandPermission(String modId, String node,
+                                                           Predicate<CommandSourceStack> fallback) {
+        String key = modId + "." + node;
+        // The resolver reads the newest fallback, because a reload rebuilds the command tree.
+        FALLBACKS.put(key, fallback);
+        PermissionNode<Boolean> permission = PERMISSION_NODES.computeIfAbsent(key, ignored ->
+                new PermissionNode<>(modId, node, PermissionTypes.BOOLEAN, (player, uuid, context) ->
+                        player != null && FALLBACKS.get(key).test(player.createCommandSourceStack())));
+        return source -> source.getEntity() instanceof ServerPlayer player
+                ? PermissionAPI.getPermission(player, permission)
+                : fallback.test(source);
     }
 
     static Collection<PermissionNode<?>> permissionNodes() {

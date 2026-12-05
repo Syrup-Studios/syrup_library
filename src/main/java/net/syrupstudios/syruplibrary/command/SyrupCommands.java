@@ -1,7 +1,10 @@
 package net.syrupstudios.syruplibrary.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.syrupstudios.syruplibrary.loaders.Platform;
@@ -13,12 +16,14 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 /** Registers loader-aware commands and their permission predicates. */
 public final class SyrupCommands {
     private static final List<CommandSpec> COMMANDS = new ArrayList<>();
     private static final Set<String> SUBCOMMAND_PERMISSIONS = new HashSet<>();
     private static final Set<String> ROOT_PERMISSIONS = new HashSet<>();
+    private static final Pattern NODE_LITERAL = Pattern.compile("[a-z0-9_-]+");
 
     private SyrupCommands() {}
 
@@ -54,7 +59,7 @@ public final class SyrupCommands {
                 throw new IllegalArgumentException("Command permission conflicts with subcommand node: " + permissionKey);
             }
             ROOT_PERMISSIONS.add(permissionKey);
-            COMMANDS.add(new CommandSpec(namespace, namespaced, aliases, name,
+            COMMANDS.add(new CommandSpec(modId, namespace, namespaced, aliases, name,
                     Platform.INSTANCE.commandPermission(modId, permissionNode,
                             access == Access.EVERYONE), extraRequirement, configure));
         }
@@ -132,7 +137,38 @@ public final class SyrupCommands {
         LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(name)
                 .requires(source -> spec.permission().test(source) && spec.extraRequirement().test(source));
         spec.configure().accept(command);
-        return command;
+        // Brigadier fixes a node's requirement when it is built, so the children are rebuilt with path checks.
+        LiteralArgumentBuilder<CommandSourceStack> result = Commands.literal(name).requires(command.getRequirement());
+        if (command.getCommand() != null) result.executes(command.getCommand());
+        if (command.getRedirect() != null) {
+            result.forward(command.getRedirect(), command.getRedirectModifier(), command.isFork());
+        }
+        for (CommandNode<CommandSourceStack> child : command.getArguments()) {
+            result.then(withPathPermission(spec, child, spec.name()));
+        }
+        return result;
+    }
+
+    /**
+     * Copies a node and gives each literal child a {@code <modId>.command.<root>.<path>} check. Argument nodes
+     * keep their requirement and do not add to the path. When no permission provider sets the node, the
+     * original requirement decides. Nodes declared with {@code subcommandPermission} keep that declaration.
+     */
+    private static CommandNode<CommandSourceStack> withPathPermission(
+            CommandSpec spec, CommandNode<CommandSourceStack> node, String parentPath) {
+        ArgumentBuilder<CommandSourceStack, ?> builder = node.createBuilder();
+        String path = parentPath;
+        if (node instanceof LiteralCommandNode<?> && NODE_LITERAL.matcher(node.getName()).matches()) {
+            path = parentPath + "." + node.getName();
+            String permissionNode = "command." + path;
+            if (!SUBCOMMAND_PERMISSIONS.contains(spec.modId() + "." + permissionNode)) {
+                builder.requires(Platform.INSTANCE.commandPermission(spec.modId(), permissionNode, node.getRequirement()));
+            }
+        }
+        for (CommandNode<CommandSourceStack> child : node.getChildren()) {
+            builder.then(withPathPermission(spec, child, path));
+        }
+        return builder.build();
     }
 
     private static void validate(String value, String name) {
@@ -148,6 +184,7 @@ public final class SyrupCommands {
     }
 
     private record CommandSpec(
+            String modId,
             String namespace,
             boolean namespaced,
             boolean aliases,

@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-//? if >=1.21.11 {
+//? if >=1.21.2 {
 /*import net.minecraft.world.entity.Relative;
 *///?}
 import net.minecraft.world.level.Level;
@@ -53,7 +53,7 @@ public final class SyrupTeleports {
         float yaw = Mth.wrapDegrees(target.yaw());
         float pitch = Mth.clamp(target.pitch(), -90.0F, 90.0F);
         boolean moved;
-        //? if >=1.21.11 {
+        //? if >=1.21.2 {
         /*moved = player.teleportTo(destination, position.x, position.y, position.z,
                 Set.of(Relative.DELTA_X, Relative.DELTA_Y, Relative.DELTA_Z),
                 yaw, pitch, true);

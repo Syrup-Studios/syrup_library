@@ -4,6 +4,8 @@ import com.mojang.authlib.GameProfile;
 import net.minecraft.server.MinecraftServer;
 //? if >=1.21.11
 //import net.minecraft.server.players.ProfileResolver;
+//? if >=1.20.2 && <1.21
+//import com.mojang.authlib.yggdrasil.ProfileResult;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 
 import java.util.Locale;
@@ -23,6 +25,8 @@ public final class SyrupProfiles {
     private static final AtomicLong CACHE_GENERATION = new AtomicLong();
     //? if >=1.21.11
     //private static volatile ProfileResolver PROFILE_RESOLVER;
+    //? if >=1.20.2 && <1.21
+    //private static volatile MinecraftServer PROFILE_RESOLVER;
     private static final Pattern VALID_PLAYER_NAME = Pattern.compile("^[A-Za-z0-9_]{1,16}$");
     private static final long FAILURE_COOLDOWN_NANOS = TimeUnit.MINUTES.toNanos(10);
 
@@ -33,6 +37,11 @@ public final class SyrupProfiles {
     public static void setProfileResolver(MinecraftServer server) {
         PROFILE_RESOLVER = server == null ? null : server.services().profileResolver();
     }
+    *///?} else if >=1.20.2 && <1.21 {
+    /*/^* Sets the server whose profile services Minecraft 1.20.2 to 1.20.4 lookups use; clear it on shutdown. ^/
+    public static void setProfileResolver(MinecraftServer server) {
+        PROFILE_RESOLVER = server;
+    }
     *///?}
 
     /** Resolves a player profile asynchronously; the callback receives null on failure and may run on the completion thread. */
@@ -42,7 +51,7 @@ public final class SyrupProfiles {
             callback.accept(null);
             return;
         }
-        //? if >=1.21.11 {
+        //? if >=1.21.11 || (>=1.20.2 && <1.21) {
         /*if (PROFILE_RESOLVER == null) {
             callback.accept(null);
             return;
@@ -74,6 +83,15 @@ public final class SyrupProfiles {
                     ? CompletableFuture.completedFuture(null)
                     : CompletableFuture.supplyAsync(() -> resolver.fetchByName(normalizedName).orElse(null));
             lookup.whenComplete((profile, error) -> completeLookup(cacheKey, request, generation, profile, error));
+            *///?} else if >=1.20.2 && <1.21 {
+            /*MinecraftServer server = PROFILE_RESOLVER;
+            CompletableFuture<GameProfile> lookup = server == null
+                    ? CompletableFuture.completedFuture(null)
+                    : CompletableFuture.supplyAsync(() -> server.getProfileCache().get(normalizedName)
+                            .map(cachedProfile -> server.getSessionService().fetchProfile(cachedProfile.getId(), true))
+                            .map(ProfileResult::profile)
+                            .orElse(null));
+            lookup.whenComplete((profile, error) -> completeLookup(cacheKey, request, generation, profile, error));
             *///?} else if >=1.21 {
             SkullBlockEntity.fetchGameProfile(normalizedName).whenComplete((optionalProfile, error) ->
                     completeLookup(cacheKey, request, generation,
@@ -103,6 +121,10 @@ public final class SyrupProfiles {
 
         //? if >=1.21.11 {
         /*PROFILE_RESOLVER = server.services().profileResolver();
+        resolveProfileAsync(normalizedName, ignored -> {});
+        return null;
+        *///?} else if >=1.20.2 && <1.21 {
+        /*PROFILE_RESOLVER = server;
         resolveProfileAsync(normalizedName, ignored -> {});
         return null;
         *///?} else if >=1.21 {

@@ -6,8 +6,12 @@ plugins {
     `maven-publish`
 }
 
-val minecraftVersion = stonecutter.current.version
-val neoForgeVersion = property("deps.neoforge_version") as String
+// compat.* properties compile this node's source against another NeoForge release in its range.
+// They apply only to the node named by compat.target.
+val compatTarget = findProperty("compat.target") == project.name
+val minecraftVersion = findProperty("compat.mc")?.takeIf { compatTarget }?.toString() ?: stonecutter.current.version
+val neoForgeVersion = findProperty("compat.neoforge_version")?.takeIf { compatTarget }?.toString()
+    ?: property("deps.neoforge_version") as String
 val requiredJava = when {
     stonecutter.current.parsed >= "26.1" -> JavaVersion.VERSION_25
     stonecutter.current.parsed >= "1.20.5" -> JavaVersion.VERSION_21
@@ -95,7 +99,9 @@ publishing {
     }
 }
 
-val compatibleVersions = stonecutter.properties.rawOrNull("mod.mc_releases")?.asList()?.map { it.toString() }.orEmpty()
+// mod.neoforge_mc_releases overrides mod.mc_releases when this loader covers different releases.
+val compatibleVersions = (stonecutter.properties.rawOrNull("mod.neoforge_mc_releases")
+    ?: stonecutter.properties.rawOrNull("mod.mc_releases"))?.asList()?.map { it.toString() }.orEmpty()
 val outputFile = tasks.named<Jar>("jar").flatMap { it.archiveFile }
 val changelogText = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
 val curseForgeToken = providers.gradleProperty("publish.curseforge_token")

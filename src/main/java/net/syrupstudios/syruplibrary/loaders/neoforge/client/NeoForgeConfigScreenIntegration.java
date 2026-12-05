@@ -11,7 +11,7 @@ import net.syrupstudios.syruplibrary.client.config.SyrupConfigScreen;
 import net.syrupstudios.syruplibrary.config.SyrupConfigManager;
 
 /** Registers a filtered config screen for the owning mod after client setup. */
-//? if >=1.21.11 {
+//? if >=1.21.2 {
 /*@EventBusSubscriber(modid = SyrupLibrary.MOD_ID, value = Dist.CLIENT)
 *///?} else
 @EventBusSubscriber(modid = SyrupLibrary.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)

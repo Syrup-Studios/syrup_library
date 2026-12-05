@@ -4,7 +4,12 @@ plugins {
     `maven-publish`
 }
 
-val minecraftVersion = stonecutter.current.version
+// compat.* properties compile this node's source against another Minecraft release in its range.
+// They apply only to the node named by compat.target.
+val compatTarget = findProperty("compat.target") == project.name
+fun compatOr(key: String, fallback: String): String =
+    findProperty("compat.$key")?.takeIf { compatTarget }?.toString() ?: fallback
+val minecraftVersion = compatOr("mc", stonecutter.current.version)
 val requiredJava = when {
     stonecutter.current.parsed >= "26.1" -> JavaVersion.VERSION_25
     stonecutter.current.parsed >= "1.20.5" -> JavaVersion.VERSION_21
@@ -34,17 +39,16 @@ dependencies {
     implementation(json5Dependency)
     add("include", json5Dependency)
 
-    modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
-    findProperty("deps.lucko_permission_api")?.let {
-        val permissionApi = "me.lucko:fabric-permissions-api:$it"
-        modImplementation(permissionApi) {
+    modImplementation("net.fabricmc:fabric-loader:" + compatOr("fabric_loader", property("deps.fabric_loader").toString()))
+    modImplementation("net.fabricmc.fabric-api:fabric-api:" + compatOr("fabric_api", property("deps.fabric_api").toString()))
+    (findProperty("compat.lucko_permission_api")?.takeIf { compatTarget } ?: findProperty("deps.lucko_permission_api"))?.let {
+        // Not bundled. Permission mods such as LuckPerms ship this API, and the library uses it only when loaded.
+        modCompileOnly("me.lucko:fabric-permissions-api:$it") {
             exclude(group = "net.fabricmc.fabric-api")
         }
-        include(permissionApi)
     }
     // Runtime variant exposes Fabric API types referenced by widened Minecraft signatures.
-    val modMenu = "com.terraformersmc:modmenu:${property("deps.mod_menu")}"
+    val modMenu = "com.terraformersmc:modmenu:" + compatOr("mod_menu", property("deps.mod_menu").toString())
     modCompileOnly(modMenu) {
         attributes {
             attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage::class.java, Usage.JAVA_RUNTIME))
@@ -125,7 +129,9 @@ publishing {
     }
 }
 
-val compatibleVersions = stonecutter.properties.rawOrNull("mod.mc_releases")?.asList()?.map { it.toString() }.orEmpty()
+// mod.fabric_mc_releases overrides mod.mc_releases when this loader covers different releases.
+val compatibleVersions = (stonecutter.properties.rawOrNull("mod.fabric_mc_releases")
+    ?: stonecutter.properties.rawOrNull("mod.mc_releases"))?.asList()?.map { it.toString() }.orEmpty()
 val outputFile = loomx.modJar.flatMap { it.archiveFile }
 val changelogText = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
 val curseForgeToken = providers.gradleProperty("publish.curseforge_token")

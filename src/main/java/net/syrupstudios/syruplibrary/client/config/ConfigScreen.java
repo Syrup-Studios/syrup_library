@@ -1,7 +1,7 @@
 package net.syrupstudios.syruplibrary.client.config;
 
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.MultiLineEditBox;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -56,18 +56,10 @@ public abstract class ConfigScreen extends Screen {
     }
 
     public void textField(String text, String label, int y, int fieldHeight, Consumer<String> changed) {
-        Component name = Component.literal(label);
-        //? if >=1.21.11 {
-        /*MultiLineEditBox field = MultiLineEditBox.builder().setX(left()).setY(y)
-                .build(font, contentWidth(), fieldHeight, name);
-        *///?} else {
-        MultiLineEditBox field = new MultiLineEditBox(font, left(), y,
-                contentWidth(), fieldHeight,
-                Component.empty(), name);
-        //?}
-        field.setCharacterLimit(Integer.MAX_VALUE);
+        EditBox field = new EditBox(font, left(), y, contentWidth(), fieldHeight, Component.literal(label));
+        field.setMaxLength(Integer.MAX_VALUE);
         field.setValue(text);
-        field.setValueListener(changed);
+        field.setResponder(changed);
         widget(field);
     }
 
@@ -83,6 +75,13 @@ public abstract class ConfigScreen extends Screen {
     }
 
     @Override public void onClose() { show(parent); }
+
+    //? if <1.20.2 {
+    /*@Override public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, delta);
+    }
+    *///?}
 
     private static final class DetailsScreen extends ConfigScreen {
         private final String text;

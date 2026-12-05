@@ -18,12 +18,14 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Collection;
 import java.util.function.Predicate;
 
 /^* NeoForge implementation of shared loader services. ^/
 public final class NeoForgePlatformImpl implements Platform {
     private static final Map<String, PermissionNode<Boolean>> PERMISSION_NODES = new LinkedHashMap<>();
+    private static final Map<String, Predicate<CommandSourceStack>> FALLBACKS = new ConcurrentHashMap<>();
 
     @Override
     public boolean isModLoaded(String modId) {
@@ -65,6 +67,20 @@ public final class NeoForgePlatformImpl implements Platform {
         return source -> source.getEntity() instanceof ServerPlayer player
                 ? PermissionAPI.getPermission(player, permission)
                 : allowByDefault || vanillaFallback(source);
+    }
+
+    @Override
+    public Predicate<CommandSourceStack> commandPermission(String modId, String node,
+                                                           Predicate<CommandSourceStack> fallback) {
+        String key = modId + "." + node;
+        // The resolver reads the newest fallback, because a reload rebuilds the command tree.
+        FALLBACKS.put(key, fallback);
+        PermissionNode<Boolean> permission = PERMISSION_NODES.computeIfAbsent(key, ignored ->
+                new PermissionNode<>(modId, node, PermissionTypes.BOOLEAN, (player, uuid, context) ->
+                        player != null && FALLBACKS.get(key).test(player.createCommandSourceStack())));
+        return source -> source.getEntity() instanceof ServerPlayer player
+                ? PermissionAPI.getPermission(player, permission)
+                : fallback.test(source);
     }
 
     private static boolean vanillaFallback(ServerPlayer player) {
