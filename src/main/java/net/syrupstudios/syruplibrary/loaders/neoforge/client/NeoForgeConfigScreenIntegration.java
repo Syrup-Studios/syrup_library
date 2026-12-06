@@ -1,6 +1,9 @@
 package net.syrupstudios.syruplibrary.loaders.neoforge.client;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
@@ -25,9 +28,28 @@ public final class NeoForgeConfigScreenIntegration {
                 .forEach(owner -> ModList.get().getModContainerById(owner).ifPresent(container -> {
                     if (container.getCustomExtension(IConfigScreenFactory.class).isEmpty()) {
                         java.util.function.Supplier<IConfigScreenFactory> factory =
-                                () -> (modContainer, parent) -> SyrupConfigScreen.createForMod(parent, owner);
+                                () -> new ConfigScreenFactory(owner);
                         container.registerExtensionPoint(IConfigScreenFactory.class, factory);
                     }
                 })));
+    }
+
+    /** Implements both NeoForge 1.20.6 (Minecraft, Screen) and 1.21+ (ModContainer, Screen) signatures. */
+    private static final class ConfigScreenFactory implements IConfigScreenFactory {
+        private final String owner;
+
+        private ConfigScreenFactory(String owner) {
+            this.owner = owner;
+        }
+
+        @Override
+        public Screen createScreen(ModContainer container, Screen parent) {
+            return SyrupConfigScreen.createForMod(parent, owner);
+        }
+
+        @SuppressWarnings("unused")
+        public Screen createScreen(Minecraft minecraft, Screen parent) {
+            return SyrupConfigScreen.createForMod(parent, owner);
+        }
     }
 }

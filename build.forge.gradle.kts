@@ -95,11 +95,13 @@ tasks.jar {
     manifest.attributes("MixinConfigs" to "syrup_library.mixins.json")
 }
 
+val reobfJarTask = tasks.named<org.gradle.jvm.tasks.Jar>("reobfJar")
+
 tasks.register<Copy>("buildAndCollect") {
     group = "build"
     description = "Builds mod jars and copies results to `build/libs/{mod version}/`"
     inputs.property("version", project.property("mod.version"))
-    from(tasks.named("jar"), tasks.named("sourcesJar"))
+    from(reobfJarTask, tasks.named("sourcesJar"))
     into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
 }
 
@@ -122,7 +124,7 @@ publishing {
 // mod.forge_mc_releases overrides mod.mc_releases when this loader covers different releases.
 val compatibleVersions = (findProperty("mod.forge_mc_releases") ?: findProperty("mod.mc_releases"))
     ?.toString()?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
-val outputFile = tasks.named<Jar>("jar").flatMap { it.archiveFile }
+val outputFile = reobfJarTask.flatMap { it.archiveFile }
 val changelogText = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
 val curseForgeToken = providers.gradleProperty("publish.curseforge_token")
     .orElse(providers.gradleProperty("CURSEFORGE_TOKEN"))
