@@ -15,33 +15,33 @@ deps.json5: "3.0.0"
 loomx.loom_version: "1.17.14"
 
 "1.20.1":
-  mod.mc_releases: ["1.20", "1.20.1"]
+  mod.mc_releases: "1.20, 1.20.1"
   mod.fabric_mc_range: ">=1.20 <=1.20.1"
-  mod.forge_mc_releases: ["1.20.1"]
+  mod.forge_mc_releases: "1.20.1"
   mod.forge_mc_range: "[1.20.1]"
 "1.20.2":
-  mod.mc_releases: ["1.20.2", "1.20.3", "1.20.4"]
+  mod.mc_releases: "1.20.2, 1.20.3, 1.20.4"
   mod.fabric_mc_range: ">=1.20.2 <=1.20.4"
 "1.21.1":
-  mod.mc_releases: ["1.20.5", "1.20.6", "1.21", "1.21.1"]
+  mod.mc_releases: "1.20.5, 1.20.6, 1.21, 1.21.1"
   mod.fabric_mc_range: ">=1.20.5 <=1.21.1"
   # NeoForge for 1.20.5 had only beta builds.
-  mod.neoforge_mc_releases: ["1.20.6", "1.21", "1.21.1"]
+  mod.neoforge_mc_releases: "1.20.6, 1.21, 1.21.1"
   mod.neoforge_mc_range: "[1.20.6,1.21.1]"
 "1.21.2":
-  mod.mc_releases: ["1.21.2", "1.21.3", "1.21.4", "1.21.5", "1.21.6", "1.21.7", "1.21.8"]
+  mod.mc_releases: "1.21.2, 1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8"
   mod.fabric_mc_range: ">=1.21.2 <=1.21.8"
-  mod.neoforge_mc_releases: ["1.21.3", "1.21.4", "1.21.5", "1.21.6", "1.21.7", "1.21.8"]
+  mod.neoforge_mc_releases: "1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8"
   mod.neoforge_mc_range: "[1.21.3,1.21.8]"
 "1.21.11":
-  mod.mc_releases: ["1.21.9", "1.21.10", "1.21.11"]
+  mod.mc_releases: "1.21.9, 1.21.10, 1.21.11"
   mod.fabric_mc_range: ">=1.21.9 <=1.21.11"
   mod.neoforge_mc_range: "[1.21.9,1.21.11]"
 "26.1":
-  mod.mc_releases: ["26.1", "26.1.1", "26.1.2", "26.2", "26.3"]
+  mod.mc_releases: "26.1, 26.1.1, 26.1.2, 26.2, 26.3"
   mod.fabric_mc_range: ">=26.1 <=26.3"
   # NeoForge for 26.1 and 26.1.1 had only beta builds.
-  mod.neoforge_mc_releases: ["26.1.2", "26.2", "26.3"]
+  mod.neoforge_mc_releases: "26.1.2, 26.2, 26.3"
   mod.neoforge_mc_range: "[26.1.2,26.3]"
 
 fabric:deps:

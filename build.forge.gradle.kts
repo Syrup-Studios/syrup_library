@@ -120,8 +120,8 @@ publishing {
 }
 
 // mod.forge_mc_releases overrides mod.mc_releases when this loader covers different releases.
-val compatibleVersions = (stonecutter.properties.rawOrNull("mod.forge_mc_releases")
-    ?: stonecutter.properties.rawOrNull("mod.mc_releases"))?.asList()?.map { it.toString() }.orEmpty()
+val compatibleVersions = (findProperty("mod.forge_mc_releases") ?: findProperty("mod.mc_releases"))
+    ?.toString()?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
 val outputFile = tasks.named<Jar>("jar").flatMap { it.archiveFile }
 val changelogText = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
 val curseForgeToken = providers.gradleProperty("publish.curseforge_token")
