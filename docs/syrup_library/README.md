@@ -66,6 +66,7 @@ If you use the old typed API, stay on version `0.2.0`, or migrate and rebuild ag
 - [Commands](commands/README.md): declare command names, aliases, and permissions.
 - [Item data](item-data/README.md): read and update custom item data safely.
 - [Player profiles](profiles/README.md): resolve and cache player profiles.
+- [Version-free API](api/README.md): build one jar for every supported Minecraft version and loader.
 
 ## Config documentation
 

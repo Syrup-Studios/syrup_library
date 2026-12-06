@@ -6,3 +6,4 @@
 - The config screen uses its own scroll area instead of the vanilla list widget.
 - Text config values use a single-line text field.
 - `SyrupProfiles.setProfileResolver` is also required on Minecraft 1.20.2 to 1.20.4.
+- Adds the version-free API (`net.syrupstudios:syrup_library-api`) for mods that ship one jar for all supported Minecraft versions and loaders. See the [API guide](docs/syrup_library/api/README.md).
