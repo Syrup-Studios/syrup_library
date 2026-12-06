@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
@@ -26,6 +27,7 @@ import java.util.function.Predicate;
 public final class ForgePlatformImpl implements Platform {
     private static final Map<String, PermissionNode<Boolean>> PERMISSION_NODES = new LinkedHashMap<>();
     private static final Map<String, Predicate<CommandSourceStack>> FALLBACKS = new ConcurrentHashMap<>();
+    private static final Set<PermissionNode<?>> REGISTERED_NODES = ConcurrentHashMap.newKeySet();
 
     @Override
     public boolean isModLoaded(String modId) {
@@ -53,12 +55,19 @@ public final class ForgePlatformImpl implements Platform {
     }
 
     @Override
+    public String minecraftVersion() {
+        return ModList.get().getModContainerById("minecraft")
+                .map(container -> container.getModInfo().getVersion().toString())
+                .orElse("unknown");
+    }
+
+    @Override
     public Predicate<CommandSourceStack> commandPermission(String modId, String node, boolean allowByDefault) {
         PermissionNode<Boolean> permission = PERMISSION_NODES.computeIfAbsent(modId + "." + node, key ->
                 new PermissionNode<>(modId, node, PermissionTypes.BOOLEAN,
                         (player, uuid, context) -> allowByDefault
                                 || player != null && player.hasPermissions(Commands.LEVEL_GAMEMASTERS)));
-        return source -> source.getEntity() instanceof ServerPlayer player
+        return source -> source.getEntity() instanceof ServerPlayer player && REGISTERED_NODES.contains(permission)
                 ? PermissionAPI.getPermission(player, permission)
                 : allowByDefault || source.hasPermission(Commands.LEVEL_GAMEMASTERS);
     }
@@ -72,7 +81,7 @@ public final class ForgePlatformImpl implements Platform {
         PermissionNode<Boolean> permission = PERMISSION_NODES.computeIfAbsent(key, ignored ->
                 new PermissionNode<>(modId, node, PermissionTypes.BOOLEAN, (player, uuid, context) ->
                         player != null && FALLBACKS.get(key).test(player.createCommandSourceStack())));
-        return source -> source.getEntity() instanceof ServerPlayer player
+        return source -> source.getEntity() instanceof ServerPlayer player && REGISTERED_NODES.contains(permission)
                 ? PermissionAPI.getPermission(player, permission)
                 : fallback.test(source);
     }
@@ -82,7 +91,10 @@ public final class ForgePlatformImpl implements Platform {
     }
 
     public static void registerPermissionNodes(PermissionGatherEvent.Nodes event) {
-        event.addNodes(permissionNodes());
+        Collection<PermissionNode<?>> nodes = permissionNodes();
+        REGISTERED_NODES.clear();
+        REGISTERED_NODES.addAll(nodes);
+        event.addNodes(nodes);
     }
 }
 *///?}

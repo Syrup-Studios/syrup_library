@@ -186,11 +186,7 @@ public final class ConfigCommand {
     }
 
     private static boolean allowed(CommandSourceStack source) {
-        //? if >=1.21.11 {
-        /*return Commands.hasPermission(Commands.LEVEL_OWNERS).test(source);
-        *///?} else {
-        return source.hasPermission(4);
-        //?}
+        return PermissionLevels.hasLevel(source, 4);
     }
 
     private static int denied(CommandSourceStack source) {

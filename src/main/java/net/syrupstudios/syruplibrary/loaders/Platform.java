@@ -29,6 +29,9 @@ public interface Platform {
     /** Returns the lowercase loader identifier. */
     String loader();
 
+    /** Returns the version string of the running Minecraft game. */
+    String minecraftVersion();
+
     /** Creates a command permission predicate with the supplied vanilla fallback. */
     Predicate<CommandSourceStack> commandPermission(String modId, String node, boolean allowByDefault);
 

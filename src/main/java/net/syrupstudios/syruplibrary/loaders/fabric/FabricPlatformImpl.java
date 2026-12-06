@@ -6,7 +6,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
+import net.syrupstudios.syruplibrary.command.PermissionLevels;
 import net.syrupstudios.syruplibrary.loaders.Platform;
 
 import java.nio.file.Path;
@@ -40,6 +40,13 @@ public final class FabricPlatformImpl implements Platform {
     }
 
     @Override
+    public String minecraftVersion() {
+        return FabricLoader.getInstance().getModContainer("minecraft")
+                .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown");
+    }
+
+    @Override
     public Predicate<CommandSourceStack> commandPermission(String modId, String node, boolean allowByDefault) {
         return commandPermission(modId, node, vanillaFallback(allowByDefault));
     }
@@ -61,11 +68,7 @@ public final class FabricPlatformImpl implements Platform {
     }
 
     private static Predicate<CommandSourceStack> vanillaFallback(boolean allowByDefault) {
-        //? if >=1.21.11 {
-        /*return source -> allowByDefault || Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(source);
-        *///?} else {
-        return source -> allowByDefault || source.hasPermission(Commands.LEVEL_GAMEMASTERS);
-        //?}
+        return source -> allowByDefault || PermissionLevels.hasLevel(source, 2);
     }
 }
 //?}
