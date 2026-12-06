@@ -36,6 +36,8 @@ neoForge {
 }
 
 dependencies {
+    implementation(project(":api"))
+    jarJar(project(":api"))
     implementation(json5Dependency)
     if (stonecutter.current.parsed <= "1.21.8") {
         add("additionalRuntimeClasspath", json5Dependency)
@@ -72,6 +74,10 @@ tasks.processResources {
     )
     inputs.properties(props)
     filesMatching("META-INF/neoforge.mods.toml") { expand(props) }
+    filesMatching("syrup_library.mixins.json") {
+        expand(mapOf("refmap" to ""))
+        filter { line -> if (line.contains("\"refmap\": \"\"")) "" else line }
+    }
     exclude("fabric.mod.json", "META-INF/mods.toml")
 }
 

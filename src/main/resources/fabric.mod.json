@@ -12,6 +12,9 @@
   },
   "license": "${license}",
   "environment": "*",
+  "mixins": [
+    "syrup_library.mixins.json"
+  ],
   "entrypoints": {
     "main": [
       "net.syrupstudios.syruplibrary.loaders.fabric.FabricSyrupLibrary"

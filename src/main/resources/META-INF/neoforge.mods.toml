@@ -15,3 +15,6 @@ type="required"
 versionRange="${mc}"
 ordering="NONE"
 side="BOTH"
+
+[[mixins]]
+config="syrup_library.mixins.json"

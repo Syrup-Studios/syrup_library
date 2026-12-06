@@ -38,10 +38,18 @@ legacyForge {
     mods.create(property("mod.id") as String) { sourceSet(sourceSets.main.get()) }
 }
 
+mixin {
+    add(sourceSets.main.get(), "syrup_library.refmap.json")
+    config("syrup_library.mixins.json")
+}
+
 dependencies {
+    implementation(project(":api"))
+    jarJar(project(":api"))
     implementation(json5Dependency)
     add("additionalRuntimeClasspath", json5Dependency)
     jarJar(json5Dependency)
+    annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
 }
 
 sourceSets.main {
@@ -79,7 +87,12 @@ tasks.processResources {
         expand(props)
     }
     filesMatching("META-INF/mods.toml") { expand(props) }
+    filesMatching("syrup_library.mixins.json") { expand(mapOf("refmap" to "syrup_library.refmap.json")) }
     exclude("fabric.mod.json", "META-INF/neoforge.mods.toml")
+}
+
+tasks.jar {
+    manifest.attributes("MixinConfigs" to "syrup_library.mixins.json")
 }
 
 tasks.register<Copy>("buildAndCollect") {

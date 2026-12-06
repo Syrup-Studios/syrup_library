@@ -33,6 +33,8 @@ repositories {
 }
 
 dependencies {
+    implementation(project(":api"))
+    include(project(":api"))
     minecraft("com.mojang:minecraft:$minecraftVersion")
     loomx.applyMojangMappings()
     val json5Dependency = "de.marhali:json5-java:" + property("deps.json5")
@@ -102,6 +104,10 @@ tasks.processResources {
 
     inputs.properties(props)
     filesMatching("fabric.mod.json") { expand(props) }
+    filesMatching("syrup_library.mixins.json") {
+        expand(mapOf("refmap" to ""))
+        filter { line -> if (line.contains("\"refmap\": \"\"")) "" else line }
+    }
     exclude("META-INF/mods.toml", "META-INF/neoforge.mods.toml")
 }
 
