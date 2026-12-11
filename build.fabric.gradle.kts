@@ -185,11 +185,13 @@ publishMods {
         compatibleVersions.forEach { minecraftVersions.add(it) }
         client = true
         server = true
+        requires("fabric-api")
     }
     modrinth {
         projectId = property("publish.modrinth").toString()
         accessToken = modrinthToken
         compatibleVersions.forEach { minecraftVersions.add(it) }
         environment = CLIENT_OR_SERVER
+        requires("fabric-api")
     }
 }
