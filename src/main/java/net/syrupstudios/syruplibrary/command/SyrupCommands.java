@@ -4,9 +4,10 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
+//? if >=26.4
+//import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.syrupstudios.syruplibrary.loaders.Platform;
 
 import java.util.ArrayList;
@@ -138,7 +139,8 @@ public final class SyrupCommands {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> buildCommand(CommandSpec spec, String name) {
-        LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(name)
+        // Build the library's command tree before adapting it for Minecraft.
+        LiteralArgumentBuilder<CommandSourceStack> command = LiteralArgumentBuilder.<CommandSourceStack>literal(name)
                 .requires(source -> spec.permission().test(source) && spec.extraRequirement().test(source));
         spec.configure().accept(command);
         // Brigadier fixes a node's requirement when it is built, so the children are rebuilt with path checks.
@@ -146,7 +148,11 @@ public final class SyrupCommands {
         Set<CommandNode<CommandSourceStack>> treeNodes = Collections.newSetFromMap(new IdentityHashMap<>());
         collectNodes(command.getArguments(), treeNodes);
         Map<CommandNode<CommandSourceStack>, CommandNode<CommandSourceStack>> rebuilt = new IdentityHashMap<>();
-        LiteralArgumentBuilder<CommandSourceStack> result = Commands.literal(name).requires(command.getRequirement());
+        LiteralArgumentBuilder<CommandSourceStack> result = LiteralArgumentBuilder.literal(name);
+        //? if >=26.4
+        //result.requires(CommandCompatibility.requirement(command.getRequirement()));
+        //? if <26.4
+        result.requires(command.getRequirement());
         if (command.getCommand() != null) result.executes(command.getCommand());
         if (command.getRedirect() != null) {
             result.forward(command.getRedirect(), command.getRedirectModifier(), command.isFork());
@@ -177,13 +183,19 @@ public final class SyrupCommands {
             CommandSpec spec, CommandNode<CommandSourceStack> node, String parentPath,
             Set<CommandNode<CommandSourceStack>> treeNodes,
             Map<CommandNode<CommandSourceStack>, CommandNode<CommandSourceStack>> rebuilt) {
+        //? if >=26.4 {
+        /*ArgumentBuilder<CommandSourceStack, ?> builder =
+                node instanceof ArgumentCommandNode<CommandSourceStack, ?> argument
+                        ? CommandCompatibility.argument(argument) : node.createBuilder();
+        *///?} else
         ArgumentBuilder<CommandSourceStack, ?> builder = node.createBuilder();
+        Predicate<CommandSourceStack> requirement = node.getRequirement();
         String path = parentPath;
         if (node instanceof LiteralCommandNode<?> && NODE_LITERAL.matcher(node.getName()).matches()) {
             path = parentPath + "." + node.getName();
             String permissionNode = "command." + path;
             if (!SUBCOMMAND_PERMISSIONS.contains(spec.modId() + "." + permissionNode)) {
-                builder.requires(Platform.INSTANCE.commandPermission(spec.modId(), permissionNode, node.getRequirement()));
+                requirement = Platform.INSTANCE.commandPermission(spec.modId(), permissionNode, requirement);
             }
         }
         CommandNode<CommandSourceStack> target = node.getRedirect();
@@ -198,6 +210,10 @@ public final class SyrupCommands {
         for (CommandNode<CommandSourceStack> child : node.getChildren()) {
             builder.then(withPathPermission(spec, child, path, treeNodes, rebuilt));
         }
+        //? if >=26.4 {
+        /*builder.requires(CommandCompatibility.requirement(requirement));
+        *///?} else
+        builder.requires(requirement);
         CommandNode<CommandSourceStack> built = builder.build();
         rebuilt.put(node, built);
         return built;

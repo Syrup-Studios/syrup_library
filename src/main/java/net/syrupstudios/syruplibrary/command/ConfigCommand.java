@@ -1,6 +1,7 @@
 package net.syrupstudios.syruplibrary.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -9,6 +10,9 @@ import de.marhali.json5.Json5Array;
 import de.marhali.json5.Json5Element;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+//? if >=26.4 {
+/*import net.minecraft.commands.suggestions.SuggestionContext;
+*///?} else
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.syrupstudios.syruplibrary.SyrupLibrary;
@@ -37,28 +41,33 @@ public final class ConfigCommand {
                 SyrupCommands.Access.GAME_MASTERS, ConfigCommand::allowed, command ->
                 command.then(Commands.literal("list").executes(context -> list(context.getSource())))
                         .then(Commands.literal("paths")
-                                .then(Commands.argument("id", StringArgumentType.word())
+                                .then(word("id")
                                         .suggests(ConfigCommand::suggestConfigIds)
                                         .executes(context -> paths(context.getSource(),
                                                 StringArgumentType.getString(context, "id")))))
                         .then(Commands.literal("get")
-                                .then(Commands.argument("id", StringArgumentType.word())
+                                .then(word("id")
                                         .suggests(ConfigCommand::suggestConfigIds)
-                                        .then(Commands.argument("path", StringArgumentType.word())
+                                        .then(word("path")
                                                 .suggests(ConfigCommand::suggestPaths)
                                                 .executes(context -> get(context.getSource(),
                                                         StringArgumentType.getString(context, "id"),
                                                         StringArgumentType.getString(context, "path"))))))
                         .then(Commands.literal("set")
-                                .then(Commands.argument("id", StringArgumentType.word())
+                                .then(word("id")
                                         .suggests(ConfigCommand::suggestConfigIds)
-                                        .then(Commands.argument("path", StringArgumentType.word())
+                                        .then(word("path")
                                                 .suggests(ConfigCommand::suggestPaths)
-                                                .then(Commands.argument("value", StringArgumentType.greedyString())
+                                                .then(RequiredArgumentBuilder.<CommandSourceStack, String>argument(
+                                                                "value", StringArgumentType.greedyString())
                                                         .executes(context -> set(context.getSource(),
                                                                 StringArgumentType.getString(context, "id"),
                                                                 StringArgumentType.getString(context, "path"),
                                                                 StringArgumentType.getString(context, "value")))))))));
+    }
+
+    private static RequiredArgumentBuilder<CommandSourceStack, String> word(String name) {
+        return RequiredArgumentBuilder.argument(name, StringArgumentType.word());
     }
 
     private static int list(CommandSourceStack source) {
@@ -158,7 +167,7 @@ public final class ConfigCommand {
         var ids = SyrupConfigManager.getInstance().registeredConfigs().values().stream()
                 .map(RegisteredConfig::spec).filter(ConfigSpec::remotelyEditable)
                 .map(ConfigSpec::id).toList();
-        return SharedSuggestionProvider.suggest(ids, builder);
+        return suggest(ids, builder);
     }
 
     private static CompletableFuture<Suggestions> suggestPaths(
@@ -167,7 +176,14 @@ public final class ConfigCommand {
         String id = StringArgumentType.getString(context, "id");
         RegisteredConfig config = SyrupConfigManager.getInstance().find(id).orElse(null);
         if (config == null || !config.spec().remotelyEditable()) return builder.buildFuture();
-        return SharedSuggestionProvider.suggest(config.spec().values().stream().map(ConfigValue::path).toList(), builder);
+        return suggest(config.spec().values().stream().map(ConfigValue::path).toList(), builder);
+    }
+
+    private static CompletableFuture<Suggestions> suggest(Iterable<String> values, SuggestionsBuilder builder) {
+        //? if >=26.4 {
+        /*return SuggestionContext.suggest(values, builder);
+        *///?} else
+        return SharedSuggestionProvider.suggest(values, builder);
     }
 
     private static ConfigValue<?> findValue(CommandSourceStack source, RegisteredConfig config, String path) {

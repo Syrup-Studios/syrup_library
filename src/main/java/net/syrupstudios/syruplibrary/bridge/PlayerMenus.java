@@ -207,7 +207,10 @@ final class PlayerMenus {
             for (int index = 0; index < ARMOR_SLOTS.length; index++) {
                 Slot slot = slots.get(index);
                 EquipmentSlot equipmentSlot = ARMOR_SLOTS[index];
-                Slot armorSlot = new Slot(slot.container, slot.getContainerSlot(), slot.x, slot.y) {
+                Slot armorSlot = new Slot(slot.container, slot.getContainerSlot(), slot.x, slot.y
+                        //? if >=26.4
+                        //, slot.getSection()
+                ) {
                     @Override
                     public int getMaxStackSize() {
                         return 1;
@@ -223,7 +226,10 @@ final class PlayerMenus {
             }
             for (int index = 5; index <= 8; index++) {
                 Slot slot = slots.get(index);
-                Slot blockedSlot = new Slot(slot.container, slot.getContainerSlot(), slot.x, slot.y) {
+                Slot blockedSlot = new Slot(slot.container, slot.getContainerSlot(), slot.x, slot.y
+                        //? if >=26.4
+                        //, slot.getSection()
+                ) {
                     @Override
                     public boolean mayPickup(Player player) {
                         return false;

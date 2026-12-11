@@ -258,7 +258,7 @@ public final class SyrupConfigScreen extends ConfigScreen {
         status = "Edits are not saved.";
         statusDetails = status;
         statusActionable = false;
-        if (detailsButton != null) detailsButton.visible = false;
+        if (detailsButton != null) setWidgetVisible(detailsButton, false);
         if (closeButton != null) {
             closeButton.setMessage(Component.literal("Cancel"));
             closeButton.setTooltip(Tooltip.create(Component.literal("Cancel")));
@@ -417,19 +417,28 @@ public final class SyrupConfigScreen extends ConfigScreen {
     }
     //?}
 
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*@Override public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        drawScrollbar(graphics);
+    }
+    *///?} elif >=26.1 {
     /*@Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
-        if (maxScroll() == 0) return;
-        int x = scrollbarX();
-        int top = scrollbarThumbTop();
-        graphics.fill(x, LIST_TOP, x + SCROLLBAR_WIDTH, listBottom(), 0x80000000);
-        graphics.fill(x, top, x + SCROLLBAR_WIDTH, top + scrollbarThumbHeight(), 0xFF808080);
-        graphics.fill(x, top, x + SCROLLBAR_WIDTH - 1, top + scrollbarThumbHeight() - 1, 0xFFC0C0C0);
+        drawScrollbar(graphics);
     }
     *///?} else {
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         super.render(graphics, mouseX, mouseY, delta);
+        drawScrollbar(graphics);
+    }
+    //?}
+
+    //? if >=26.1 {
+    /*private void drawScrollbar(GuiGraphicsExtractor graphics) {
+    *///?} else {
+    private void drawScrollbar(GuiGraphics graphics) {
+    //?}
         if (maxScroll() == 0) return;
         int x = scrollbarX();
         int top = scrollbarThumbTop();
@@ -437,7 +446,13 @@ public final class SyrupConfigScreen extends ConfigScreen {
         graphics.fill(x, top, x + SCROLLBAR_WIDTH, top + scrollbarThumbHeight(), 0xFF808080);
         graphics.fill(x, top, x + SCROLLBAR_WIDTH - 1, top + scrollbarThumbHeight() - 1, 0xFFC0C0C0);
     }
-    //?}
+
+    private static void setWidgetVisible(AbstractWidget widget, boolean visible) {
+        //? if >=26.4 {
+        /*widget.setVisible(visible);
+        *///?} else
+        widget.visible = visible;
+    }
 
     private final class ConfigRow {
         private final List<AbstractWidget> widgets = new ArrayList<>();
@@ -473,7 +488,7 @@ public final class SyrupConfigScreen extends ConfigScreen {
         }
 
         private void setVisible(boolean visible) {
-            for (AbstractWidget widget : widgets) widget.visible = visible;
+            for (AbstractWidget widget : widgets) setWidgetVisible(widget, visible);
         }
 
         /** Distance from the row top to the lowest widget edge. */

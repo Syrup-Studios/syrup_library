@@ -13,7 +13,8 @@
   "license": "${license}",
   "environment": "*",
   "mixins": [
-    "syrup_library.mixins.json"
+    "syrup_library.mixins.json",
+    "syrup_library.fabric.mixins.json"
   ],
   "entrypoints": {
     "main": [

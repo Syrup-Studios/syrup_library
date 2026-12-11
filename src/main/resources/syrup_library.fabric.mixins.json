@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.syrupstudios.syruplibrary.loaders.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "PlayerListJoinMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

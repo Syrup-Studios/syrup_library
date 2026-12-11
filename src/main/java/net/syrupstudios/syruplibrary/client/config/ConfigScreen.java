@@ -52,6 +52,9 @@ public abstract class ConfigScreen extends Screen {
         int textWidth = font.width(shown);
         StringWidget widget = new StringWidget(x + (width - textWidth) / 2, y, textWidth, 12,
                 Component.literal(shown), font);
+        //? if >=26.4 {
+        /*addRenderableWidget(widget);
+        *///?} else
         addRenderableOnly(widget);
     }
 

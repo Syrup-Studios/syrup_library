@@ -8,19 +8,22 @@ description: Declare commands with loader-aware permissions.
 Use `SyrupCommands` to declare commands during mod initialization. The helper registers them with the active loader.
 
 ```java
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.CommandSourceStack;
 import net.syrupstudios.syruplibrary.command.SyrupCommands;
-import net.minecraft.commands.Commands;
 
 SyrupCommands.register("my_mod", commands -> {
     var homeSetPermission = commands.subcommandPermission(
             "home", "set", SyrupCommands.Access.GAME_MASTERS);
     commands.everyone("home", command -> command
-            .then(Commands.literal("set")
+            .then(LiteralArgumentBuilder.<CommandSourceStack>literal("set")
                     .requires(homeSetPermission)
                     .executes(context -> 1)));
     commands.admin("reload", command -> command.executes(context -> 1));
 });
 ```
+
+Use Brigadier builders in the registration callback. Syrup Library converts the tree to the format Minecraft expects before it registers the commands.
 
 `everyone` uses the loader's default permission for all users. `admin` requires game-master permission by default. `command(name, access, extraRequirement, configure)` supports an additional source predicate.
 

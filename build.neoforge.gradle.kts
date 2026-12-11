@@ -73,12 +73,22 @@ tasks.processResources {
         "license" to project.property("mod.license")
     )
     inputs.properties(props)
-    filesMatching("META-INF/neoforge.mods.toml") { expand(props) }
+    val hasCommandMixins = stonecutter.current.parsed >= "26.4"
+    inputs.property("hasCommandMixins", hasCommandMixins)
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand(props)
+        if (hasCommandMixins) filter { line ->
+            if (line == "config=\"syrup_library.mixins.json\"") {
+                "$line\n\n[[mixins]]\nconfig=\"syrup_library.26_4.mixins.json\""
+            } else line
+        }
+    }
     filesMatching("syrup_library.mixins.json") {
         expand(mapOf("refmap" to ""))
         filter { line -> if (line.contains("\"refmap\": \"\"")) "" else line }
     }
     exclude("fabric.mod.json", "META-INF/mods.toml")
+    if (!hasCommandMixins) exclude("syrup_library.26_4.mixins.json")
 }
 
 tasks.register<Copy>("buildAndCollect") {

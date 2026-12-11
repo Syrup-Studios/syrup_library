@@ -27,8 +27,6 @@ public final class FabricSyrupLibrary implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register(ApiEvents::serverStopping);
         ServerLifecycleEvents.SERVER_STOPPED.register(ApiEvents::serverStopped);
         ServerTickEvents.START_SERVER_TICK.register(ApiEvents::serverTick);
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-                ApiEvents.playerJoin(handler.getPlayer()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
                 ApiEvents.playerLeave(handler.getPlayer()));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {

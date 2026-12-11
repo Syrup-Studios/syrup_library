@@ -1,7 +1,9 @@
 package net.syrupstudios.syruplibrary.command;
 
 import net.minecraft.commands.CommandSourceStack;
-//? if >=1.21.11
+//? if >=26.4 {
+/*import net.minecraft.commands.CommandPermissionLevels;
+*///?} elif >=1.21.11
 //import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 //? if >=1.21.11 && <26.1 {
@@ -15,6 +17,10 @@ public final class PermissionLevels {
 
     //? if >=26.1 {
     /*public static boolean hasLevel(CommandSourceStack source, int level) {
+        //? if >=26.4 {
+        /^return (level >= 4 ? CommandPermissionLevels.LEVEL_OWNERS : CommandPermissionLevels.LEVEL_GAMEMASTERS)
+                .check(source.permissions());
+        ^///?} else
         return Commands.hasPermission(level >= 4 ? Commands.LEVEL_OWNERS : Commands.LEVEL_GAMEMASTERS).test(source);
     }
 

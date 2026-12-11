@@ -2,7 +2,7 @@ mod:
   id: "syrup_library"
   name: "Syrup Library"
   group: "net.syrupstudios"
-  version: "0.7.2"
+  version: "0.7.3"
   description: "The Syrup Studio Library Mod."
   authors: "SodaSyrup"
   license: "RSL-1.0"
@@ -43,6 +43,11 @@ loomx.loom_version: "1.17.14"
   # NeoForge for 26.1 and 26.1.1 had only beta builds.
   mod.neoforge_mc_releases: "26.1.2, 26.2, 26.3"
   mod.neoforge_mc_range: "[26.1.2,26.3]"
+"26.4":
+  loomx.loom_version: "1.19.7"
+  mod.mc_releases: "26.4"
+  mod.fabric_mc_range: "26.4"
+  mod.neoforge_mc_range: "[26.4]"
 
 fabric:deps:
   "1.20.1":
@@ -75,6 +80,11 @@ fabric:deps:
     fabric_api: "0.145.1+26.1"
     mod_menu: "18.0.2"
     lucko_permission_api: "0.7.0"
+  "26.4":
+    fabric_loader: "0.20.1"
+    fabric_api: "0.169.3+26.4"
+    mod_menu: "22.0.0-rc.1"
+    lucko_permission_api: "0.7.2"
 
 forge:deps:
   "1.20.1":
@@ -92,3 +102,5 @@ neoforge:deps:
   # NeoForge for 26.1 and 26.1.1 had only beta builds, so this node compiles against 26.1.2.
   "26.1":
     neoforge_version: "26.1.2.130"
+  "26.4":
+    neoforge_version: "26.4.0.16-beta"

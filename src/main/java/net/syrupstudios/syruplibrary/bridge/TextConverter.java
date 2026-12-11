@@ -35,7 +35,7 @@ final class TextConverter {
     static net.syrupstudios.syruplibrary.libs.kyori.adventure.text.Component toAdventure(Component component) {
         TextComponent.Builder root = net.syrupstudios.syruplibrary.libs.kyori.adventure.text.Component.text();
         boolean[] hasRuns = {false};
-        component.visit((mcStyle, text) -> {
+        net.minecraft.network.chat.FormattedText.StyledContentConsumer<Object> visitor = (mcStyle, text) -> {
             if (text.isEmpty()) return Optional.empty();
             hasRuns[0] = true;
             Style.Builder style = Style.style();
@@ -50,7 +50,11 @@ final class TextConverter {
             if (mcStyle.getInsertion() != null) style.insertion(mcStyle.getInsertion());
             root.append(net.syrupstudios.syruplibrary.libs.kyori.adventure.text.Component.text(text, style.build()));
             return Optional.empty();
-        }, net.minecraft.network.chat.Style.EMPTY);
+        };
+        //? if >=26.4 {
+        /*component.visitUnbounded(visitor, net.minecraft.network.chat.Style.EMPTY);
+        *///?} else
+        component.visit(visitor, net.minecraft.network.chat.Style.EMPTY);
         return hasRuns[0] ? root.build() : net.syrupstudios.syruplibrary.libs.kyori.adventure.text.Component.empty();
     }
 

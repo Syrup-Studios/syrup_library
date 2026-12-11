@@ -11,7 +11,6 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.UuidArgument;
@@ -73,7 +72,7 @@ final class CommandConverter {
         if (node instanceof ArgumentCommandNode<SyrupCommandSource, ?> argument) {
             builder = argumentBuilder(argument);
         } else {
-            builder = Commands.literal(node.getName());
+            builder = LiteralArgumentBuilder.literal(node.getName());
         }
         builder.requires(source -> node.getRequirement().test(new ApiCommandSource(source)));
         if (node.getCommand() != null) {

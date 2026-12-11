@@ -51,7 +51,7 @@ public final class SyrupTeleports {
         }
 
         float yaw = Mth.wrapDegrees(target.yaw());
-        float pitch = Mth.clamp(target.pitch(), -90.0F, 90.0F);
+        float pitch = Math.max(-90.0F, Math.min(90.0F, target.pitch()));
         boolean moved;
         //? if >=1.21.2 {
         /*moved = player.teleportTo(destination, position.x, position.y, position.z,

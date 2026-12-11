@@ -395,7 +395,7 @@ import net.syrupstudios.syruplibrary.client.config.SyrupConfigScreen;
 Minecraft.getInstance().setScreen(SyrupConfigScreen.create(parent, "example_mod"));
 ```
 
-On Minecraft 26.2 and 26.3, pass the returned screen to
+On Minecraft 26.2 and later, pass the returned screen to
 `Minecraft.getInstance().setScreenAndShow(...)` instead of `setScreen(...)`.
 
 `create(parent)` opens a selection screen for every registered config.
@@ -440,8 +440,8 @@ only that mod's configs. The existing `create(parent)` selector remains
 available for a deliberate library-wide diagnostic screen. Do not call client
 classes from a dedicated-server entrypoint.
 
-Supported targets are Fabric 1.20.1, 1.21.1, 1.21.11, 26.2, and 26.3; Forge
-1.20.1; and NeoForge 1.21.1, 1.21.11, 26.2, and 26.3. Fabric's optional ModMenu
-development versions are 7.2.2, 11.0.3, 17.0.0, 20.0.1, and 21.0.0-beta.1 for those Fabric
+Supported targets are Fabric 1.20.1, 1.21.1, 1.21.11, 26.2, 26.3, and 26.4; Forge
+1.20.1; and NeoForge 1.21.1, 1.21.11, 26.2, 26.3, and 26.4. Fabric's optional ModMenu
+development versions are 7.2.2, 11.0.3, 17.0.0, 20.0.1, 21.0.0-beta.1, and 22.0.0-rc.1 for those Fabric
 targets. ModMenu is a compile-only dependency and is available in development runs.
 It is not bundled with Syrup Library.

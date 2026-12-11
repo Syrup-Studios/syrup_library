@@ -14,16 +14,17 @@ Supported Minecraft and loader targets:
 - Minecraft 1.21.11: Fabric and NeoForge
 - Minecraft 26.2: Fabric and NeoForge
 - Minecraft 26.3: Fabric and NeoForge
+- Minecraft 26.4: Fabric and NeoForge
 
 The build uses Java 17 for Minecraft 1.20.1, Java 21 for Minecraft 1.21.x, and
 Java 25 for Minecraft 26.x.
 
 ## Maven coordinates
 
-Repository target version: `0.5.1`. Version format:
+Repository target version: `0.7.3`. Version format:
 
 ```text
-net.syrupstudios:syrup_library:0.5.1+<minecraft>-<loader>
+net.syrupstudios:syrup_library:0.7.3+<minecraft>-<loader>
 ```
 
 Add the Minecraft 1.20.1 Fabric build to a Fabric Loom project:
@@ -34,7 +35,7 @@ repositories {
 }
 
 dependencies {
-    modImplementation("net.syrupstudios:syrup_library:0.5.1+1.20.1-fabric")
+    modImplementation("net.syrupstudios:syrup_library:0.7.3+1.20.1-fabric")
 }
 ```
 
@@ -50,7 +51,7 @@ Syrup Library attaches each command permission during declaration, before the se
 ## Build and run
 
 Build all configured targets with `./gradlew build`. Collect a target's jars under
-`build/libs/0.5.1/` with `./gradlew :1.20.1-fabric:buildAndCollect`. Run the 1.20.1 Fabric
+`build/libs/0.7.3/` with `./gradlew :1.20.1-fabric:buildAndCollect`. Run the 1.20.1 Fabric
 client with `./gradlew :1.20.1-fabric:runClient`, or the Forge server with
 `./gradlew :1.20.1-forge:runServer`. Loader run configurations use the shared `run/` directory.
 

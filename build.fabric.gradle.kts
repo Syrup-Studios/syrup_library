@@ -103,12 +103,20 @@ tasks.processResources {
     )
 
     inputs.properties(props)
-    filesMatching("fabric.mod.json") { expand(props) }
+    val hasCommandMixins = stonecutter.current.parsed >= "26.4"
+    inputs.property("hasCommandMixins", hasCommandMixins)
+    filesMatching("fabric.mod.json") {
+        expand(props)
+        if (hasCommandMixins) filter { line ->
+            if (line.contains("\"mixins\": [")) "$line\n    \"syrup_library.26_4.mixins.json\"," else line
+        }
+    }
     filesMatching("syrup_library.mixins.json") {
         expand(mapOf("refmap" to ""))
         filter { line -> if (line.contains("\"refmap\": \"\"")) "" else line }
     }
     exclude("META-INF/mods.toml", "META-INF/neoforge.mods.toml")
+    if (!hasCommandMixins) exclude("syrup_library.26_4.mixins.json")
 }
 
 tasks.register<Copy>("buildAndCollect") {
