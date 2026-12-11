@@ -14,11 +14,16 @@
   "environment": "*",
   "mixins": [
     "syrup_library.mixins.json",
+    "syrup_library.client.mixins.json",
+    "syrup_library.compat.mixins.json",
     "syrup_library.fabric.mixins.json"
   ],
   "entrypoints": {
     "main": [
       "net.syrupstudios.syruplibrary.loaders.fabric.FabricSyrupLibrary"
+    ],
+    "client": [
+      "net.syrupstudios.syruplibrary.loaders.fabric.client.FabricSyrupLibraryClient"
     ],
     "modmenu": [
       "net.syrupstudios.syruplibrary.loaders.fabric.client.FabricModMenuIntegration"

@@ -12,21 +12,28 @@ import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.syrupstudios.syruplibrary.loaders.neoforge.client.NeoForgeClientReload;
 import net.syrupstudios.syruplibrary.SyrupLibrary;
 import net.syrupstudios.syruplibrary.api.internal.SyrupPluginLoader;
 import net.syrupstudios.syruplibrary.bridge.ApiEvents;
+import net.syrupstudios.syruplibrary.loaders.Platform;
 import net.syrupstudios.syruplibrary.command.SyrupCommands;
 import net.syrupstudios.syruplibrary.loaders.neoforge.NeoForgePlatformImpl;
 
 /^* NeoForge entrypoint for Syrup Library. ^/
 @Mod(SyrupLibrary.MOD_ID)
 public final class NeoForgeSyrupLibrary {
-    public NeoForgeSyrupLibrary() {
+    public NeoForgeSyrupLibrary(IEventBus modBus) {
         SyrupLibrary.initialize();
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.addListener(NeoForgePlatformImpl::registerPermissionNodes);
         SyrupPluginLoader.loadPlugins();
+        if (Platform.INSTANCE.isClientSide()) {
+            SyrupPluginLoader.loadClientPlugins();
+            NeoForgeClientReload.register(modBus);
+        }
     }
 
     @SubscribeEvent

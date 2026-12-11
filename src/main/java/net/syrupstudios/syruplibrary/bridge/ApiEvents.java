@@ -51,7 +51,12 @@ public final class ApiEvents {
 
     public static void playerLeave(ServerPlayer player) {
         ApiPlayer api = ApiPlayer.of(player);
-        SyrupEvents.PLAYER_LEAVE.fire(listener -> listener.accept(api));
+        api.leavingPlayer = player;
+        try {
+            SyrupEvents.PLAYER_LEAVE.fire(listener -> listener.accept(api));
+        } finally {
+            api.leavingPlayer = null;
+        }
     }
 
     public static void playerDeath(ServerPlayer player) {

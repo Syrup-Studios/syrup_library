@@ -18,3 +18,9 @@ side="BOTH"
 
 [[mixins]]
 config="syrup_library.mixins.json"
+
+[[mixins]]
+config="syrup_library.client.mixins.json"
+
+[[mixins]]
+config="syrup_library.compat.mixins.json"

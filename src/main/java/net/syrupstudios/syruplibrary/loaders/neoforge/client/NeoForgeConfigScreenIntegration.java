@@ -42,7 +42,6 @@ public final class NeoForgeConfigScreenIntegration {
             this.owner = owner;
         }
 
-        @Override
         public Screen createScreen(ModContainer container, Screen parent) {
             return SyrupConfigScreen.createForMod(parent, owner);
         }

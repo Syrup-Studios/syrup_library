@@ -87,6 +87,18 @@ tasks.processResources {
         expand(mapOf("refmap" to ""))
         filter { line -> if (line.contains("\"refmap\": \"\"")) "" else line }
     }
+    val useArmorMixin = stonecutter.current.parsed < "1.21.2" ||
+        (stonecutter.current.parsed >= "1.21.6" && stonecutter.current.parsed < "1.21.11")
+    val clientMixins = if (useArmorMixin) "\"NeoForgeArmorMixin\"" else ""
+    inputs.property("clientMixins", clientMixins)
+    filesMatching("syrup_library.client.mixins.json") {
+        expand(mapOf("refmap" to "", "clientMixins" to clientMixins))
+        filter { line -> if (line.contains("\"refmap\": \"\"")) "" else line }
+    }
+    filesMatching("syrup_library.compat.mixins.json") {
+        expand(mapOf("refmap" to ""))
+        filter { line -> if (line.contains("\"refmap\": \"\"")) "" else line }
+    }
     exclude("fabric.mod.json", "META-INF/mods.toml")
     if (!hasCommandMixins) exclude("syrup_library.26_4.mixins.json")
 }

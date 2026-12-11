@@ -16,6 +16,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.syrupstudios.syruplibrary.SyrupLibrary;
 import net.syrupstudios.syruplibrary.api.internal.SyrupPluginLoader;
 import net.syrupstudios.syruplibrary.bridge.ApiEvents;
+import net.syrupstudios.syruplibrary.loaders.Platform;
 import net.syrupstudios.syruplibrary.command.SyrupCommands;
 import net.syrupstudios.syruplibrary.loaders.forge.ForgePlatformImpl;
 
@@ -27,6 +28,9 @@ public final class ForgeSyrupLibrary {
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.addListener(ForgePlatformImpl::registerPermissionNodes);
         SyrupPluginLoader.loadPlugins();
+        if (Platform.INSTANCE.isClientSide()) {
+            SyrupPluginLoader.loadClientPlugins();
+        }
     }
 
     @SubscribeEvent

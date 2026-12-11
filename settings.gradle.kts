@@ -29,8 +29,11 @@ stonecutter {
         match("1.20.2", "fabric")
         match("1.21.1", "fabric", "neoforge")
         match("1.21.2", "fabric", "neoforge")
+        match("1.21.6", "fabric", "neoforge", version = "1.21.8")
         match("1.21.11", "fabric", "neoforge")
         match("26.1", "fabric", "neoforge")
+        match("26.2", "fabric", "neoforge")
+        match("26.3", "fabric", "neoforge")
         match("26.4", "fabric", "neoforge")
 
         vcsVersion = "1.20.1-fabric"

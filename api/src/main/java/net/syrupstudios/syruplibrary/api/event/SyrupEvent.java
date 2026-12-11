@@ -15,7 +15,8 @@ public final class SyrupEvent<T> {
     private final String name;
     private final List<T> listeners = new CopyOnWriteArrayList<>();
 
-    SyrupEvent(String name) {
+    /** Creates an event with a name for listener error logs. */
+    public SyrupEvent(String name) {
         this.name = name;
     }
 

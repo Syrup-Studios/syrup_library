@@ -428,6 +428,7 @@ listeners still run.
 
 ## Related guides
 
+- [Client API](../client-api/README.md) covers client plugins, resources, and armor bar drawing.
 - [Commands](../commands/README.md): permission nodes and command rules.
 - [Teleports](../teleport/README.md): capture and teleport locations with the versioned library.
 - [Player profiles](../profiles/README.md): resolve and cache player profiles.

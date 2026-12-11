@@ -41,6 +41,8 @@ legacyForge {
 mixin {
     add(sourceSets.main.get(), "syrup_library.refmap.json")
     config("syrup_library.mixins.json")
+    config("syrup_library.client.mixins.json")
+    config("syrup_library.compat.mixins.json")
 }
 
 dependencies {
@@ -88,11 +90,19 @@ tasks.processResources {
     }
     filesMatching("META-INF/mods.toml") { expand(props) }
     filesMatching("syrup_library.mixins.json") { expand(mapOf("refmap" to "syrup_library.refmap.json")) }
+    val clientMixins = ""
+    inputs.property("clientMixins", clientMixins)
+    filesMatching("syrup_library.client.mixins.json") {
+        expand(mapOf("refmap" to "syrup_library.refmap.json", "clientMixins" to clientMixins))
+    }
+    filesMatching("syrup_library.compat.mixins.json") {
+        expand(mapOf("refmap" to "syrup_library.refmap.json"))
+    }
     exclude("fabric.mod.json", "META-INF/neoforge.mods.toml")
 }
 
 tasks.jar {
-    manifest.attributes("MixinConfigs" to "syrup_library.mixins.json")
+    manifest.attributes("MixinConfigs" to "syrup_library.mixins.json,syrup_library.client.mixins.json,syrup_library.compat.mixins.json")
 }
 
 val reobfJarTask = tasks.named<org.gradle.jvm.tasks.Jar>("reobfJar")

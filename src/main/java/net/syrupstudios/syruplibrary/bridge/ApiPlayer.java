@@ -16,9 +16,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-//? if >=1.21.1 {
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
-//?}
+//? if >=1.21.2 {
+/*import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+*///?}
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameType;
@@ -56,6 +56,8 @@ final class ApiPlayer implements SyrupPlayer {
     private final MinecraftServer server;
     private final UUID uuid;
     private final String name;
+
+    ServerPlayer leavingPlayer;
 
     ApiPlayer(MinecraftServer server, UUID uuid, String name) {
         this.server = Objects.requireNonNull(server, "server");
@@ -431,21 +433,64 @@ final class ApiPlayer implements SyrupPlayer {
     private static boolean hasBindingCurse(ItemStack stack) {
         //? if >=1.21.2 {
         /*return EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
-        *///?} else if >=1.21.1 {
-        try {
-            return EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
-        } catch (LinkageError ignored) {
-            for (var holder : stack.getEnchantments().keySet()) {
-                if (holder.toString().contains("minecraft:binding_curse")) {
-                    return true;
-                }
-            }
-            return false;
-        }
+        *///?} elif >=1.21.1 {
+        return BindingCurseSupport.test(stack);
         //?} else {
         /*return EnchantmentHelper.hasBindingCurse(stack);
         *///?}
     }
+
+    //? if >=1.21.1 && <1.21.2 {
+    private static final class BindingCurseSupport {
+        private static final String HELPER = "net.minecraft.class_1890";
+        private static final String STACK = "Lnet/minecraft/class_1799;";
+        private static final String COMPONENT = "Lnet/minecraft/class_9331;";
+        private static final String EFFECTS = "net.minecraft.class_9701";
+
+        private record Check(Method method, Object effect) {}
+
+        private static final Check CHECK = findCheck();
+
+        private static Check findCheck() {
+            String legacy = "hasBindingCurse";
+            String modern = "has";
+            String effects = "net.minecraft.world.item.enchantment.EnchantmentEffectComponents";
+            String preventArmorChange = "PREVENT_ARMOR_CHANGE";
+            //? if fabric {
+            var loader = net.fabricmc.loader.api.FabricLoader.getInstance();
+            if (!loader.isDevelopmentEnvironment()) {
+                var mappings = loader.getMappingResolver();
+                legacy = mappings.mapMethodName("intermediary", HELPER, "method_8224", "(" + STACK + ")Z");
+                modern = mappings.mapMethodName("intermediary", HELPER, "method_60142", "(" + STACK + COMPONENT + ")Z");
+                effects = mappings.mapClassName("intermediary", EFFECTS);
+                preventArmorChange = mappings.mapFieldName("intermediary", EFFECTS, "field_51656", COMPONENT);
+            }
+            //?}
+            try {
+                return new Check(EnchantmentHelper.class.getMethod(legacy, ItemStack.class), null);
+            } catch (NoSuchMethodException ignored) {
+                try {
+                    var field = Class.forName(effects).getField(preventArmorChange);
+                    var method = EnchantmentHelper.class.getMethod(modern, ItemStack.class, field.getType());
+                    return new Check(method, field.get(null));
+                } catch (ReflectiveOperationException exception) {
+                    throw new IllegalStateException("Could not locate the binding curse check", exception);
+                }
+            }
+        }
+
+        private static boolean test(ItemStack stack) {
+            try {
+                if (CHECK.effect() == null) {
+                    return (boolean) CHECK.method().invoke(null, stack);
+                }
+                return (boolean) CHECK.method().invoke(null, stack, CHECK.effect());
+            } catch (ReflectiveOperationException exception) {
+                throw new IllegalStateException("Could not check the binding curse", exception);
+            }
+        }
+    }
+    //?}
 
     @Override
     public void disconnect(Component reason) {
@@ -464,6 +509,8 @@ final class ApiPlayer implements SyrupPlayer {
     }
 
     private ServerPlayer resolve() {
+        ServerPlayer leaving = leavingPlayer;
+        if (leaving != null) return leaving;
         ServerPlayer player = server.getPlayerList().getPlayer(uuid);
         if (player == null || player.isRemoved() || player.hasDisconnected()) return null;
         return player;

@@ -111,7 +111,23 @@ tasks.processResources {
             if (line.contains("\"mixins\": [")) "$line\n    \"syrup_library.26_4.mixins.json\"," else line
         }
     }
+    val useCommandMixinSelector = project.name == "1.20.2-fabric"
+    inputs.property("useCommandMixinSelector", useCommandMixinSelector)
     filesMatching("syrup_library.mixins.json") {
+        expand(mapOf("refmap" to ""))
+        filter { line ->
+            if (line.contains("\"refmap\": \"\"")) {
+                if (useCommandMixinSelector) "  \"plugin\": \"net.syrupstudios.syruplibrary.mixin.CommandMixinSelector\"," else ""
+            } else line
+        }
+    }
+    val clientMixins = if (stonecutter.current.parsed < "1.21.11") "\"FabricArmorMixin\"" else ""
+    inputs.property("clientMixins", clientMixins)
+    filesMatching("syrup_library.client.mixins.json") {
+        expand(mapOf("refmap" to "", "clientMixins" to clientMixins))
+        filter { line -> if (line.contains("\"refmap\": \"\"")) "" else line }
+    }
+    filesMatching("syrup_library.compat.mixins.json") {
         expand(mapOf("refmap" to ""))
         filter { line -> if (line.contains("\"refmap\": \"\"")) "" else line }
     }
