@@ -1,12 +1,13 @@
-# 0.8.0
+# 0.8.1
 
-- Added the client API with a plugin entry point, player armor data, client resources, and a resource reload event.
-- Added armor bar HUD replacement with Overflowing Bars support.
-- Added separate Fabric and NeoForge builds for 1.21.6 to 1.21.8, 26.2, and 26.3.
-- The 1.21.2 build now covers 1.21.2 to 1.21.5. On NeoForge, it starts at 1.21.3.
-- The 26.1 build now covers 26.1 to 26.1.2. On NeoForge, it covers 26.1.2 only.
-- Fabric builds now list Fabric API as a required dependency on CurseForge and Modrinth.
-- Overflowing Bars integration works on all builds.
-- Fixed a startup crash on Fabric 1.20.3 and 1.20.4 (command execution mixin).
-- Fixed the 1.21.1 builds on Minecraft 1.20.5 and 1.20.6 (binding curse check, NeoForge config screen).
-- Fixed player leave listeners that saw the leaving player as offline, so mods can save player data on leave.
+- Added Minecraft 26.4.1 support for Fabric and NeoForge.
+- The Fabric 26.4 build now covers 26.4 and 26.4.1.
+- Added a separate NeoForge build for 26.4.1. It needs NeoForge 26.4.1.4-beta or later.
+- Config saves no longer overwrite values that changed on disk. The save fails, and a reload is necessary first.
+- Random safe locations now need solid ground at foot level and space for a standing player.
+- The original armor bar now shows when a replacement armor bar fails.
+- Fixed armor points for items with multiplier modifiers.
+- Armor pieces without an armor asset now have a null `assetId`.
+- NBT compounds and lists now reject a tag that contains itself.
+- The profile cache now has a limit of 1,024 entries. Fixed parallel profile lookups that could update a cleared cache.
+- Forge and NeoForge JARs no longer contain unused mixin configs.

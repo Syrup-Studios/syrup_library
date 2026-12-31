@@ -75,8 +75,16 @@ tasks.processResources {
     inputs.properties(props)
     val hasCommandMixins = stonecutter.current.parsed >= "26.4"
     inputs.property("hasCommandMixins", hasCommandMixins)
+    val neoForgeRange = findProperty("mod.neoforge_range")?.toString()
+    inputs.property("neoForgeRange", neoForgeRange).optional(true)
     filesMatching("META-INF/neoforge.mods.toml") {
         expand(props)
+        if (neoForgeRange != null) filter { line ->
+            if (line == "[[dependencies.${props["modId"]}]]") {
+                "$line\nmodId=\"neoforge\"\ntype=\"required\"\nversionRange=\"$neoForgeRange\"\n" +
+                    "ordering=\"NONE\"\nside=\"BOTH\"\n\n$line"
+            } else line
+        }
         if (hasCommandMixins) filter { line ->
             if (line == "config=\"syrup_library.mixins.json\"") {
                 "$line\n\n[[mixins]]\nconfig=\"syrup_library.26_4.mixins.json\""
@@ -99,7 +107,7 @@ tasks.processResources {
         expand(mapOf("refmap" to ""))
         filter { line -> if (line.contains("\"refmap\": \"\"")) "" else line }
     }
-    exclude("fabric.mod.json", "META-INF/mods.toml")
+    exclude("fabric.mod.json", "META-INF/mods.toml", "syrup_library.fabric.mixins.json")
     if (!hasCommandMixins) exclude("syrup_library.26_4.mixins.json")
 }
 
@@ -127,7 +135,7 @@ publishing {
     }
 }
 
-// mod.neoforge_mc_releases overrides mod.mc_releases when this loader covers different releases.
+// Use mod.neoforge_mc_releases when it defines a release list for this loader.
 val compatibleVersions = (findProperty("mod.neoforge_mc_releases") ?: findProperty("mod.mc_releases"))
     ?.toString()?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
 val outputFile = tasks.named<Jar>("jar").flatMap { it.archiveFile }

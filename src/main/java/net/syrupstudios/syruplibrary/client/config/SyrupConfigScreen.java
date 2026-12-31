@@ -68,7 +68,7 @@ public final class SyrupConfigScreen extends ConfigScreen {
                 SyrupConfigManager.getInstance().registeredConfigs().values(), "Syrup Library configs");
     }
 
-    /** Creates the owning mod's editor, or a filtered selector; returns null when it has no configs. */
+    /** Creates an editor for one owned config or a selector for multiple owned configs. Returns null when the mod owns no configs. */
     public static Screen createForMod(Screen parent, String modId) {
         List<RegisteredConfig> configs = SyrupConfigManager.getInstance().registeredConfigs().values().stream()
                 .filter(config -> config.spec().ownerId().equals(modId)).toList();

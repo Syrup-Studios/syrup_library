@@ -23,9 +23,10 @@ public final class ForgeArmorOverlay {
             return;
         }
 
-        event.setCanceled(true);
         gui.setupOverlayRenderState(true, false);
-        if (ArmorBarHook.render(event.getGuiGraphics(), event.getWindow().getGuiScaledHeight() - gui.leftHeight)) {
+        var result = ArmorBarHook.render(event.getGuiGraphics(), event.getWindow().getGuiScaledHeight() - gui.leftHeight);
+        if (result != ArmorBarHook.RenderResult.VANILLA) event.setCanceled(true);
+        if (result == ArmorBarHook.RenderResult.DRAWN) {
             gui.leftHeight += 10;
         }
     }

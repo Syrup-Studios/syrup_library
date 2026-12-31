@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 final class DefaultJson5Writer {
     private static final Json5 JSON5 = new Json5();
@@ -45,35 +46,56 @@ final class DefaultJson5Writer {
         }
     }
 
-    static void fillMissing(ConfigSpec spec, Path path, Json5Object existing) throws IOException {
+    /** Adds missing defaults to the file and returns the document as parsed from the final file text. */
+    static Json5Object fillMissing(ConfigSpec spec, Path path, Json5Object existing, String source) throws IOException {
         if (!hasMissing(existing, spec.root())) {
-            return;
+            return existing;
         }
         Json5Object defaults = Json5InputGuard.parse(render(spec)).getAsJson5Object();
         if (!mergeMissing(existing, defaults)) {
-            return;
+            return existing;
         }
 
-        writeAtomically(path, serialize(existing));
+        String contents = serialize(existing);
+        // Serialization changes number types in memory. Parse the text again so later disk comparisons match.
+        Json5Object written = Json5InputGuard.parse(contents).getAsJson5Object();
+        writeAtomically(path, contents, source);
+        return written;
     }
 
-    static void save(ConfigSpec spec, Path path, Map<ConfigValue<?>, Object> values) throws IOException {
-        Files.createDirectories(path.toAbsolutePath().getParent());
-        Json5Object document;
-        if (Files.exists(path)) {
-            Json5Element parsed = Json5InputGuard.parse(Files.readString(path, StandardCharsets.UTF_8));
-            if (parsed == null || !parsed.isJson5Object()) {
-                throw new IOException("The JSON5 document root must be an object");
+    static Map<ConfigValue<?>, Object> save(ConfigSpec spec, Path path, Map<ConfigValue<?>, Object> values,
+                                           Map<ConfigValue<?>, Object> previous) throws IOException {
+        String source = readIfPresent(path);
+        Json5Element parsed = Json5InputGuard.parse(source == null ? render(spec) : source);
+        if (parsed == null || !parsed.isJson5Object()) {
+            throw new IOException("The JSON5 document root must be an object");
+        }
+        Json5Object document = parsed.getAsJson5Object();
+        if (source != null) {
+            var current = ConfigLoader.knownValues(spec, document);
+            for (ConfigValue<?> value : spec.values()) {
+                if (current.containsKey(value) != previous.containsKey(value)
+                        || !Objects.equals(current.get(value), previous.get(value))) {
+                    throw new IOException("Configuration changed on disk at " + value.path() + ". Reload before saving.");
+                }
             }
-            document = parsed.getAsJson5Object();
-        } else {
-            document = Json5InputGuard.parse(render(spec)).getAsJson5Object();
         }
         for (ConfigValue<?> value : spec.values()) {
             Json5Element encoded = encode(value, values.get(value));
             set(document, value.path().split("\\."), 0, encoded);
         }
-        writeAtomically(path, serialize(document));
+        String contents = serialize(document);
+        var saved = ConfigLoader.knownValues(spec, Json5InputGuard.parse(contents).getAsJson5Object());
+        writeAtomically(path, contents, source);
+        return saved;
+    }
+
+    private static String readIfPresent(Path path) throws IOException {
+        try {
+            return Files.readString(path, StandardCharsets.UTF_8);
+        } catch (java.nio.file.NoSuchFileException exception) {
+            return null;
+        }
     }
 
     private static <T> Json5Element encode(ConfigValue<T> value, Object raw) {
@@ -144,13 +166,16 @@ final class DefaultJson5Writer {
         return changed;
     }
 
-    static void writeAtomically(Path path, String contents) throws IOException {
+    private static void writeAtomically(Path path, String contents, String source) throws IOException {
         Path parent = path.toAbsolutePath().getParent();
         Files.createDirectories(parent);
         Path temporary = Files.createTempFile(parent, "." + path.getFileName() + "-", ".tmp");
         boolean moved = false;
         try {
             Files.writeString(temporary, contents, StandardCharsets.UTF_8);
+            if (!Objects.equals(source, readIfPresent(path))) {
+                throw new IOException("Configuration changed on disk during the save. Reload before saving.");
+            }
             try {
                 Files.move(temporary, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
                 moved = true;
@@ -273,7 +298,7 @@ final class DefaultJson5Writer {
         return element;
     }
 
-    /** The library writer uses Number.toString(); plain decimals avoid its exponent parser bug. */
+    /** Writes decimal numbers without exponents to avoid a bug in the JSON5 parser. */
     private static final class PlainDecimal extends BigDecimal {
         PlainDecimal(BigDecimal value) { super(value.unscaledValue(), value.scale()); }
         @Override public String toString() { return toPlainString(); }

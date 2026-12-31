@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.AABB;
 import net.syrupstudios.syruplibrary.api.entity.SyrupPlayer;
 import net.syrupstudios.syruplibrary.api.nbt.SyrupCompound;
 import net.syrupstudios.syruplibrary.api.server.SyrupProfile;
@@ -53,6 +54,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /** Server handle that wraps the running {@link MinecraftServer}. */
 final class ApiServer implements SyrupServer {
+    private static final double PLAYER_HALF_WIDTH = 0.6F / 2;
+    private static final double PLAYER_HEIGHT = 1.8F;
     private static final Set<Block> HAZARDOUS_GROUND_BLOCKS = Set.of(
             Blocks.LAVA,
             Blocks.MAGMA_BLOCK,
@@ -309,18 +312,23 @@ final class ApiServer implements SyrupServer {
         }
         BlockPos groundPos = feetPos.below();
         BlockState ground = level.getBlockState(groundPos);
-        if (ground.getCollisionShape(level, groundPos).isEmpty()
-                || !ground.getFluidState().isEmpty()
+        if (!ground.getFluidState().isEmpty()
                 || HAZARDOUS_GROUND_BLOCKS.contains(ground.getBlock())) {
             return false;
         }
-        return isSafePassable(level, feetPos) && isSafePassable(level, feetPos.above());
+        double x = feetPos.getX() + 0.5;
+        double z = feetPos.getZ() + 0.5;
+        AABB standing = new AABB(x - PLAYER_HALF_WIDTH, y, z - PLAYER_HALF_WIDTH,
+                x + PLAYER_HALF_WIDTH, y + PLAYER_HEIGHT, z + PLAYER_HALF_WIDTH);
+        AABB support = new AABB(standing.minX, y - 1.0E-5, standing.minZ, standing.maxX, y, standing.maxZ);
+        return isSafePassable(level, feetPos) && isSafePassable(level, feetPos.above())
+                && !level.getBlockCollisions(null, standing).iterator().hasNext()
+                && level.getBlockCollisions(null, support).iterator().hasNext();
     }
 
     private static boolean isSafePassable(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.getCollisionShape(level, pos).isEmpty()
-                && state.getFluidState().isEmpty()
+        return state.getFluidState().isEmpty()
                 && !HAZARDOUS_PASSABLE_BLOCKS.contains(state.getBlock());
     }
 

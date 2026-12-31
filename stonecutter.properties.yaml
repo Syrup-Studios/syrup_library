@@ -2,7 +2,7 @@ mod:
   id: "syrup_library"
   name: "Syrup Library"
   group: "net.syrupstudios"
-  version: "0.8.0"
+  version: "0.8.1"
   description: "The Syrup Studio Library Mod."
   authors: "SodaSyrup"
   license: "RSL-1.0"
@@ -60,9 +60,15 @@ loomx.loom_version: "1.17.14"
   mod.neoforge_mc_range: "[26.3]"
 "26.4":
   loomx.loom_version: "1.19.7"
-  mod.mc_releases: "26.4"
-  mod.fabric_mc_range: "26.4"
+  mod.mc_releases: "26.4, 26.4.1"
+  mod.fabric_mc_range: ">=26.4 <=26.4.1"
+  mod.neoforge_mc_releases: "26.4"
   mod.neoforge_mc_range: "[26.4]"
+"26.4.1":
+  mod.mc_releases: "26.4.1"
+  mod.neoforge_mc_range: "[26.4.1]"
+  # The permission API changed in this build. Earlier 26.4.1 builds are not compatible.
+  mod.neoforge_range: "[26.4.1.4-beta,)"
 
 fabric:deps:
   "1.20.1":
@@ -140,3 +146,5 @@ neoforge:deps:
     neoforge_version: "26.3.0.119"
   "26.4":
     neoforge_version: "26.4.0.16-beta"
+  "26.4.1":
+    neoforge_version: "26.4.1.8-beta"

@@ -160,7 +160,8 @@ public interface SyrupPlayer {
     /**
      * Gives serialized items to this player, optionally dropping excess items when the inventory is full.
      *
-     * @return the number of valid items given
+     * @return the number of input stacks with at least one item added to the inventory or
+     *         dropped. A partial stack counts once, even if it is both added and dropped.
      */
     int giveItems(List<SyrupCompound> items, boolean dropExcess);
 

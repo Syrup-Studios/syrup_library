@@ -60,10 +60,11 @@ public final class SyrupList implements SyrupTag {
      *
      * @param tag the element, not null
      * @throws IllegalArgumentException if the kind of {@code tag} differs from the elements already
-     *                                  in the list
+     *                                  in the list or the tag would create a cycle
      */
     public void add(SyrupTag tag) {
         Objects.requireNonNull(tag, "tag");
+        TagCycles.check(this, tag);
         if (elementType == 0) {
             elementType = tag.typeId();
         } else if (elementType != tag.typeId()) {
@@ -90,8 +91,9 @@ public final class SyrupList implements SyrupTag {
     public SyrupList copy() {
         SyrupList result = new SyrupList();
         for (SyrupTag tag : elements) {
-            result.add(tag.copy());
+            result.elements.add(tag.copy());
         }
+        result.elementType = elementType;
         return result;
     }
 }

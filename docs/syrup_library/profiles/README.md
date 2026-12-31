@@ -8,7 +8,6 @@ description: Resolve and cache player profiles.
 Use `SyrupProfiles.resolveProfileAsync` for profile lookups. The callback receives a texture-bearing `GameProfile` or `null` when the name is invalid, the resolver is unavailable, or lookup fails.
 
 ```java
-import com.mojang.authlib.GameProfile;
 import net.syrupstudios.syruplibrary.profile.SyrupProfiles;
 
 SyrupProfiles.resolveProfileAsync(playerName, profile -> {
@@ -17,10 +16,29 @@ SyrupProfiles.resolveProfileAsync(playerName, profile -> {
 });
 ```
 
-The callback can run immediately on the caller thread for cached results or early failures. A lookup callback can run on the completion thread. Do not assume one thread; schedule game-state changes on the game thread when needed.
+Cached results and early failures can call the callback on the caller thread.
+A lookup can call it on the completion thread. Schedule game state changes on the game thread.
 
-Successful profiles are cached by lowercase player name. Concurrent requests for the same name share a lookup. Failed lookups use a ten-minute cooldown. `getCachedProfile` returns a cached profile or `null`. `getOrResolveServerProfile` returns a cached profile; on modern versions it can start an asynchronous lookup and return `null`.
+## Cache
 
-On Minecraft 1.20.2 to 1.20.4, and on 1.21.11 and later, asynchronous lookup needs a profile resolver. `getOrResolveServerProfile` sets the resolver from its server argument. If you call `resolveProfileAsync` directly, set the active server with `setProfileResolver(server)` first. Clear it with `setProfileResolver(null)` when the server shuts down. Without a resolver, asynchronous lookup returns `null` to the callback.
+The success cache uses lowercase player names. Concurrent requests for the same name share a lookup.
+Failed lookups use a ten-minute cooldown.
 
-`clearCache` clears cached profiles, in-flight tracking, and failure cooldowns. It invalidates old requests for cache updates, but their callbacks still complete. On the versions that need a resolver, clear it at shutdown. On all versions, call `clearCache()` at shutdown.
+Each cache holds up to 1,024 entries. The success cache removes the least recently used entry when full.
+The failure cache removes expired entries and removes the oldest entry when full.
+
+`getCachedProfile` returns the cached profile or `null`.
+`getOrResolveServerProfile` returns a cached profile when available.
+On Minecraft 1.20 to 1.20.1 it can resolve a profile before it returns.
+On Minecraft 1.20.2 and later it can start a lookup and return `null` while the lookup runs.
+
+## Server lifecycle
+
+Minecraft 1.20.2 to 1.20.4 and 1.21.11 and later use a resolver from the active server.
+When it starts a lookup on these releases, `getOrResolveServerProfile` sets the resolver from its server argument.
+
+Before you call `resolveProfileAsync` directly on these releases, call `setProfileResolver(server)`.
+If the resolver is missing, the callback receives `null`. Call `setProfileResolver(null)` at shutdown.
+
+Call `clearCache()` at shutdown on all releases. It clears cached profiles, pending lookup records, and failure cooldowns.
+Pending lookups can still call their callbacks. They cannot update the cleared caches.

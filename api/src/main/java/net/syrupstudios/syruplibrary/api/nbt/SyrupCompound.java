@@ -31,10 +31,12 @@ public final class SyrupCompound implements SyrupTag {
      *
      * @param key the key, not null
      * @param tag the tag, not null
+     * @throws IllegalArgumentException if the tag would create a cycle
      */
     public void put(String key, SyrupTag tag) {
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(tag, "tag");
+        TagCycles.check(this, tag);
         tags.put(key, tag);
     }
 

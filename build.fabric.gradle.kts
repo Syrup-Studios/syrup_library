@@ -44,12 +44,12 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:" + compatOr("fabric_loader", property("deps.fabric_loader").toString()))
     modImplementation("net.fabricmc.fabric-api:fabric-api:" + compatOr("fabric_api", property("deps.fabric_api").toString()))
     (findProperty("compat.lucko_permission_api")?.takeIf { compatTarget } ?: findProperty("deps.lucko_permission_api"))?.let {
-        // Not bundled. Permission mods such as LuckPerms ship this API, and the library uses it only when loaded.
+        // Permission mods such as LuckPerms supply the optional v0 API at runtime.
         modCompileOnly("me.lucko:fabric-permissions-api:$it") {
             exclude(group = "net.fabricmc.fabric-api")
         }
     }
-    // Runtime variant exposes Fabric API types referenced by widened Minecraft signatures.
+    // Use the runtime variant to expose Fabric API types in widened Minecraft signatures.
     val modMenu = "com.terraformersmc:modmenu:" + compatOr("mod_menu", property("deps.mod_menu").toString())
     modCompileOnly(modMenu) {
         attributes {
@@ -159,7 +159,7 @@ publishing {
     }
 }
 
-// mod.fabric_mc_releases overrides mod.mc_releases when this loader covers different releases.
+// Use mod.fabric_mc_releases when it defines a release list for this loader.
 val compatibleVersions = (findProperty("mod.fabric_mc_releases") ?: findProperty("mod.mc_releases"))
     ?.toString()?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
 val outputFile = loomx.modJar.flatMap { it.archiveFile }

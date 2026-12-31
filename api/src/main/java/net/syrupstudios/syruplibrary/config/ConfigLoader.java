@@ -25,7 +25,8 @@ final class ConfigLoader {
         List<ConfigIssue> issues = new ArrayList<>();
         try {
             DefaultJson5Writer.createIfMissing(spec, registered.path());
-            Json5Element document = Json5InputGuard.parse(Files.readString(registered.path(), StandardCharsets.UTF_8));
+            String source = Files.readString(registered.path(), StandardCharsets.UTF_8);
+            Json5Element document = Json5InputGuard.parse(source);
             if (document == null || !document.isJson5Object()) {
                 throw new IllegalArgumentException("The JSON5 document root must be an object");
             }
@@ -40,8 +41,9 @@ final class ConfigLoader {
             if (issues.stream().anyMatch(issue -> issue.severity() == ConfigIssueSeverity.ERROR)) {
                 return new ConfigLoadResult(false, issues, null);
             }
-            DefaultJson5Writer.fillMissing(spec, registered.path(), root);
+            Json5Object written = DefaultJson5Writer.fillMissing(spec, registered.path(), root, source);
 
+            registered.rememberDiskValues(knownValues(spec, written));
             ConfigSnapshot configured = new ConfigSnapshot(configuredValues);
             if (initial) {
                 registered.publish(new ConfigState(configured, configured, configured));
@@ -60,6 +62,15 @@ final class ConfigLoader {
             ));
             return new ConfigLoadResult(false, issues, exception);
         }
+    }
+
+    static Map<ConfigValue<?>, Object> knownValues(ConfigSpec spec, Json5Object root) {
+        Map<ConfigValue<?>, Object> values = new LinkedHashMap<>();
+        for (ConfigValue<?> value : spec.values()) {
+            Json5Element element = find(root, value.path());
+            if (element != null) values.put(value, toJava(element));
+        }
+        return values;
     }
 
     private static Json5Element find(Json5Object root, String path) {

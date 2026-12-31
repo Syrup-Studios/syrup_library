@@ -71,7 +71,6 @@ final class ClientPlayer implements SyrupClientPlayer {
         if (equippable != null && equippable.slot() == slot) {
             assetId = equipmentAsset(equippable);
             points = armorPoints(stack, slot);
-            if (assetId == null) assetId = fallbackAsset(namespace, path);
         }
         *///?} else {
         if (stack.getItem() instanceof ArmorItem armor && armor.getEquipmentSlot() == slot) {
@@ -123,17 +122,20 @@ final class ClientPlayer implements SyrupClientPlayer {
         if (modifiers == null) return 0;
 
         // Compute the contribution from a base armor value of zero.
-        double value = 0;
+        double base = 0;
+        double baseMultiplier = 0;
+        double totalMultiplier = 1;
         for (var entry : modifiers.modifiers()) {
             if (!entry.slot().test(slot) || !entry.attribute().equals(Attributes.ARMOR)) continue;
             var modifier = entry.modifier();
-            value += switch (modifier.operation()) {
-                case ADD_VALUE -> modifier.amount();
-                case ADD_MULTIPLIED_BASE -> 0;
-                case ADD_MULTIPLIED_TOTAL -> value * modifier.amount();
-            };
+            switch (modifier.operation()) {
+                case ADD_VALUE -> base += modifier.amount();
+                case ADD_MULTIPLIED_BASE -> baseMultiplier += modifier.amount();
+                case ADD_MULTIPLIED_TOTAL -> totalMultiplier *= 1 + modifier.amount();
+            }
         }
-        return Math.max(0, (int) Math.round(value));
+        long points = Math.round((base + base * baseMultiplier) * totalMultiplier);
+        return (int) Math.clamp(points, 0, Integer.MAX_VALUE);
     }
 
     private static String equipmentAsset(Equippable equippable) {

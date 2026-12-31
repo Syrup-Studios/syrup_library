@@ -18,10 +18,11 @@ abstract class NeoForgeArmorMixin {
     @Inject(method = "renderArmorLevel", at = @At("HEAD"), cancellable = true)
     private void syrupLibrary$renderArmor(GuiGraphics graphics, CallbackInfo ci) {
         if (ArmorBarHook.active() && Minecraft.getInstance().player != null) {
-            if (ArmorBarHook.render(graphics, graphics.guiHeight() - leftHeight)) {
+            var result = ArmorBarHook.render(graphics, graphics.guiHeight() - leftHeight);
+            if (result == ArmorBarHook.RenderResult.DRAWN) {
                 leftHeight += 10;
             }
-            ci.cancel();
+            if (result != ArmorBarHook.RenderResult.VANILLA) ci.cancel();
         }
     }
 }

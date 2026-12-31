@@ -98,7 +98,8 @@ tasks.processResources {
     filesMatching("syrup_library.compat.mixins.json") {
         expand(mapOf("refmap" to "syrup_library.refmap.json"))
     }
-    exclude("fabric.mod.json", "META-INF/neoforge.mods.toml")
+    exclude("fabric.mod.json", "META-INF/neoforge.mods.toml",
+        "syrup_library.fabric.mixins.json", "syrup_library.26_4.mixins.json")
 }
 
 tasks.jar {
@@ -131,7 +132,7 @@ publishing {
     }
 }
 
-// mod.forge_mc_releases overrides mod.mc_releases when this loader covers different releases.
+// Use mod.forge_mc_releases when it defines a release list for this loader.
 val compatibleVersions = (findProperty("mod.forge_mc_releases") ?: findProperty("mod.mc_releases"))
     ?.toString()?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
 val outputFile = reobfJarTask.flatMap { it.archiveFile }

@@ -11,7 +11,11 @@ public interface SyrupGui {
 
     void blitSprite(SyrupHudSprite sprite, int x, int y);
 
-    /** Draws the enchanted item glint texture with the additive glint blend. */
+    /**
+     * Draws the enchanted item glint texture.
+     * Minecraft 1.21.2 through 1.21.5 use a translucent overlay.
+     * All other supported releases use additive blending.
+     */
     void blitGlint(int x, int y, float u, float v, int width, int height,
                    int regionWidth, int regionHeight, int textureWidth, int textureHeight, int argb);
 

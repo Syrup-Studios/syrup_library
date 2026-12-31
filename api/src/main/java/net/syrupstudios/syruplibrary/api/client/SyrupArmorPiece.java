@@ -5,7 +5,7 @@ package net.syrupstudios.syruplibrary.api.client;
  *
  * @param slot occupied armor slot
  * @param itemId item registry ID
- * @param assetId armor material or equipment asset ID, or null if the item is not armor for this slot
+ * @param assetId armor material or equipment asset ID, or null if no armor asset is available for this slot
  * @param armorPoints armor points the item gives in this slot, or zero if it is not armor for this slot
  * @param glint whether the item has a glint
  * @param damage current item damage

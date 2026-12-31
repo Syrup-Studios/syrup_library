@@ -4,6 +4,8 @@ package net.syrupstudios.syruplibrary.loaders.neoforge;
 /*import net.neoforged.api.distmarker.Dist;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
+//? if >=26.4.1
+//import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
@@ -71,7 +73,7 @@ public final class NeoForgePlatformImpl implements Platform {
     public Predicate<CommandSourceStack> commandPermission(String modId, String node, boolean allowByDefault) {
         PermissionNode<Boolean> permission = PERMISSION_NODES.computeIfAbsent(modId + "." + node, key ->
                 new PermissionNode<>(modId, node, PermissionTypes.BOOLEAN,
-                        (player, uuid, context) -> allowByDefault || vanillaFallback(player)
+                        (target, uuid, context) -> allowByDefault || vanillaFallback(playerOf(target))
                 ));
         return source -> source.getEntity() instanceof ServerPlayer player && REGISTERED_NODES.contains(permission)
                 ? PermissionAPI.getPermission(player, permission)
@@ -85,12 +87,25 @@ public final class NeoForgePlatformImpl implements Platform {
         // The resolver reads the newest fallback, because a reload rebuilds the command tree.
         FALLBACKS.put(key, fallback);
         PermissionNode<Boolean> permission = PERMISSION_NODES.computeIfAbsent(key, ignored ->
-                new PermissionNode<>(modId, node, PermissionTypes.BOOLEAN, (player, uuid, context) ->
-                        player != null && FALLBACKS.get(key).test(player.createCommandSourceStack())));
+                new PermissionNode<>(modId, node, PermissionTypes.BOOLEAN, (target, uuid, context) -> {
+                    ServerPlayer player = playerOf(target);
+                    return player != null && FALLBACKS.get(key).test(player.createCommandSourceStack());
+                }));
         return source -> source.getEntity() instanceof ServerPlayer player && REGISTERED_NODES.contains(permission)
                 ? PermissionAPI.getPermission(player, permission)
                 : fallback.test(source);
     }
+
+    /^* Returns the player of a permission check, or null for an offline player or a source without a player. ^/
+    //? if >=26.4.1 {
+    /^private static ServerPlayer playerOf(PermissionSetSupplier target) {
+        return target == null ? null : target.player();
+    }
+    ^///?} else {
+    private static ServerPlayer playerOf(ServerPlayer target) {
+        return target;
+    }
+    //?}
 
     private static boolean vanillaFallback(ServerPlayer player) {
         return player != null && PermissionLevels.hasLevel(player, 2);

@@ -5,9 +5,9 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
-// Version-free API. It must not reference Minecraft or loader classes, so one compiled jar works on every
-// supported Minecraft version and loader. Libraries that Minecraft ships are compile-only, at the versions
-// of the oldest supported release (1.20.1), so the API only links against members those versions have.
+// Keep this API independent of Minecraft and loader classes.
+// Use compile-only dependencies for libraries that Minecraft provides.
+// Build against the library versions from the Minecraft 1.20.1 target.
 plugins {
     `java-library`
     `maven-publish`
@@ -91,7 +91,7 @@ tasks.withType<JavaCompile>().configureEach {
     options.release = 17
 }
 
-// The published API jar contains the relocated Adventure classes, so consumers need nothing else.
+// Include the relocated Adventure classes in the published API jar.
 tasks.jar {
     manifest.attributes["FMLModType"] = "GAMELIBRARY"
     dependsOn(relocatedAdventure)

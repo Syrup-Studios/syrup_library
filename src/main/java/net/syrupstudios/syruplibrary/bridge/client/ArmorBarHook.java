@@ -18,13 +18,19 @@ public final class ArmorBarHook {
     static SyrupHudElement element;
     private static final Set<Class<? extends RuntimeException>> loggedErrors = new HashSet<>();
 
-    //? if fabric && <1.20.5 {
-    /*private static boolean rendered;
+    //? if fabric && <1.21 {
+    /*private static RenderResult renderResult;
 
     public static void beginRender() {
-        rendered = false;
+        renderResult = null;
     }
     *///?}
+
+    public enum RenderResult {
+        VANILLA,
+        HIDDEN,
+        DRAWN
+    }
 
     private ArmorBarHook() {}
 
@@ -33,30 +39,30 @@ public final class ArmorBarHook {
     }
 
     //? if >=26 {
-    /*public static boolean render(GuiGraphicsExtractor graphics, int top) {
+    /*public static RenderResult render(GuiGraphicsExtractor graphics, int top) {
     *///?} else {
-    public static boolean render(GuiGraphics graphics, int top) {
+    public static RenderResult render(GuiGraphics graphics, int top) {
     //?}
-        if (!active()) {
-            return false;
-        }
-        //? if fabric && <1.20.5 {
-        /*if (rendered) {
-            return false;
-        }
-        rendered = true;
+        if (!active()) return RenderResult.VANILLA;
+        //? if fabric && <1.21 {
+        /*if (renderResult != null) return renderResult;
         *///?}
+        RenderResult result;
         try {
             //? if <1.21.2 {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             //?}
-            return element.render(new GuiImpl(graphics), top);
+            result = element.render(new GuiImpl(graphics), top) ? RenderResult.DRAWN : RenderResult.HIDDEN;
         } catch (RuntimeException exception) {
             if (loggedErrors.add(exception.getClass())) {
                 SyrupLibrary.LOGGER.error("Could not render the armor bar for {}", modId, exception);
             }
-            return false;
+            result = RenderResult.VANILLA;
         }
+        //? if fabric && <1.21 {
+        /*renderResult = result;
+        *///?}
+        return result;
     }
 }

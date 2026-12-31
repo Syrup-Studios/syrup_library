@@ -12,7 +12,7 @@ removed in 0.3.0. Existing consumers must stay on 0.2.0 or migrate and rebuild.
 
 ## Edit selected configs on a server
 
-Server commands can read and update a config only when its specification opts in:
+Server commands can read and update a config only when its specification opts in.
 
 ```java
 private static final ConfigSpec SPEC = ConfigSpec.builder("example_mod")
@@ -26,9 +26,9 @@ values that operators must not read or change. Every command requires vanilla
 permission level 4, including when a loader permission API is installed. This
 includes server operators and the server console. The server checks permission
 for each command action. The command runs on the server and saves changes to
-the config file. This is a command interface; it does not add an in-game GUI.
+the config file. Use the commands from the server console or in-game chat.
 
-Use these commands:
+Use `/syrupconfig` to list, read, and set config values.
 
 ```text
 /syrupconfig list
@@ -42,7 +42,7 @@ The namespaced command is also available as
 configs and their declared paths. `paths` lists up to 100 paths and about 3000
 characters per response. It reports when more paths exist.
 
-For example:
+These commands use the `example_mod` config.
 
 ```text
 /syrupconfig paths example_mod
@@ -65,7 +65,7 @@ A config specification defines the sections, values, defaults, and limits in one
 
 Put the config specification in one class. Each value method returns a value handle. A value handle is a Java object that supplies one config value.
 
-This example creates `config/example_mod.json5`:
+This example creates `config/example_mod.json5`.
 
 ```java
 package com.example.examplemod;
@@ -159,18 +159,18 @@ public final class ModConfig {
 
 Syrup Library writes sections and values in their declaration order. The `register(SPEC)` call locks the specification. Declare all sections and values before this call.
 
-Config IDs and keys have these rules:
+Config IDs and keys have these rules.
 
 | Item | Rule | Example |
 | --- | --- | --- |
 | Config ID | Start with a lowercase letter. Use lowercase letters, numbers, `_`, and `-`. Use a maximum of 64 characters. | `example_mod` |
 | Section or value key | Start with a lowercase letter. Use lowercase letters, numbers, and `_`. | `search_radius` |
 
-Do not put a path or a file extension in the config ID. Syrup Library uses this file path: `<config-directory>/<config-id>.json5`.
+Do not put a path or a file extension in the config ID. Syrup Library uses `<config-directory>/<config-id>.json5`.
 
 ## Register the config
 
-Call your config class one time from your mod initializer:
+Call your config class one time from your mod initializer.
 
 ```java
 package com.example.examplemod;
@@ -187,7 +187,7 @@ public final class ExampleMod implements ModInitializer {
 
 If the file does not exist, the `register` method creates it. Then, the method loads the file. Register each config ID only one time.
 
-The generated file contains a comment for each section and value. For example:
+The generated file contains a comment for each section and value.
 
 ```json5
 /* Example Mod configuration. */
@@ -207,7 +207,7 @@ JSON5 supports comments, unquoted object keys, and a comma after the last value.
 
 ## Read values
 
-Call `get()` on a value handle. The method returns the declared Java type:
+Call `get()` on a value handle. The method returns the declared Java type.
 
 ```java
 if (ModConfig.ENABLED.get()) {
@@ -224,7 +224,7 @@ You cannot change a string list that the library returns. Make a copy before you
 
 A snapshot is a fixed set of config values. A snapshot does not change after the library creates it.
 
-During a reload, the library makes all new values active at the same time. Use a snapshot when one operation reads two or more related values:
+During a reload, the library makes all new values active at the same time. Use a snapshot when one operation reads two or more related values.
 
 ```java
 import net.syrupstudios.syruplibrary.config.ConfigSnapshot;
@@ -238,7 +238,7 @@ Use `get()` to read one independent value. Use `snapshot()` when all reads must 
 
 ## Reload the file
 
-Syrup Library does not reload a config automatically. Call `reload()` from your command, file monitor, or other reload action:
+Syrup Library does not reload a config automatically. Call `reload()` from your command, file monitor, or other reload action.
 
 ```java
 import net.syrupstudios.syruplibrary.config.diagnostic.ConfigIssue;
@@ -255,7 +255,7 @@ for (ConfigIssue issue : result.issues()) {
 }
 ```
 
-Use `initialResult()` to get the result of the first load:
+Use `initialResult()` to get the result of the first load.
 
 ```java
 ConfigLoadResult firstLoad = ModConfig.FILE.initialResult();
@@ -284,13 +284,13 @@ ConfigUpdateResult batch = ModConfig.FILE.updateAll(Map.of(
 
 Updates validate types, ranges, strings, enums, and list members. `update()` and `updateAll()` change memory only. Use `updateAndSave()` or `updateAndSaveAll()` to save before the new state becomes active. A failed save leaves the file and active state unchanged.
 
-`save()` and `updateAndSave()` merge configured values into the existing JSON5 object. They keep unknown keys and comments that the JSON5 parser can attach to values and sections. A missing file is created. A malformed file, a non-object root, or a non-object value where the schema requires a section is left unchanged, and the save fails. File replacement must be atomic.
+`save()` and `updateAndSave()` merge configured values into the existing JSON5 object. They keep unknown keys and comments that the JSON5 parser can attach to values and sections. A missing file is created. A save fails if a known value changed on disk since the last successful load or save. Reload to read the disk changes before saving again. A malformed file, a non-object root, or a non-object value where the schema requires a section is left unchanged, and the save fails. File replacement must be atomic.
 
 ## Restart-only values
 
 By default, values use `RestartRequirement.NONE`. An update or reload makes these values active immediately.
 
-Use `RestartRequirement.REQUIRED` for a value that must stay unchanged until the next game start:
+Use `RestartRequirement.REQUIRED` for a value that must stay unchanged until the next game start.
 
 ```java
 public static final ConfigValue<String> STORAGE_MODE = ADVANCED.value(
@@ -303,7 +303,7 @@ public static final ConfigValue<String> STORAGE_MODE = ADVANCED.value(
 );
 ```
 
-For a value that requires a restart:
+These rules apply to values that require a restart.
 
 - `get()` returns the value that is active now.
 - `configuredValue()` returns the most recent valid configured value, including unsaved programmatic updates.
@@ -314,7 +314,7 @@ After a reload or programmatic update, `get()` and `startupValue()` stay unchang
 ## Available value types
 
 The library provides generic convenience factories. These factories use the
-same schema and validation rules as the full `value(...)` factory:
+same schema and validation rules as the full `value(...)` factory.
 
 ```java
 ConfigValue<Boolean> enabled = gameplay.bool("enabled", true, "Enable the feature.");
@@ -363,12 +363,11 @@ Syrup Library treats a value error differently from a file error.
 On initial load, a present invalid value leaves the declared default active. On a
 later reload, a present invalid value leaves the previous valid configured value
 active. Missing values still use the declared default and are added to the
-file. A candidate is never partly applied: if one value is invalid, the whole
-candidate is rejected. The library does not return `null` for a declared value.
+file. If one value is invalid, the library rejects all new values. The library does not return `null` for a declared value.
 
 ## Use more than one config file
 
-Create and register a different `ConfigSpec` for each file. Give each specification a unique config ID:
+Create and register a different `ConfigSpec` for each file. Give each specification a unique config ID.
 
 ```java
 ConfigSpec clientSpec = ConfigSpec.builder("example_mod_client")
@@ -386,7 +385,7 @@ files are in the config directory of the active loader.
 ## GUI integration
 
 The optional client screen edits every registered value with the same typed
-validation and save API. Open a config from another client screen with:
+validation and save API. Use this call to open a config from another client screen on Minecraft 1.20.x or 1.21.x.
 
 ```java
 import net.minecraft.client.Minecraft;
@@ -395,8 +394,8 @@ import net.syrupstudios.syruplibrary.client.config.SyrupConfigScreen;
 Minecraft.getInstance().setScreen(SyrupConfigScreen.create(parent, "example_mod"));
 ```
 
-On Minecraft 26.2 and later, pass the returned screen to
-`Minecraft.getInstance().setScreenAndShow(...)` instead of `setScreen(...)`.
+On all Minecraft 26.x targets, open the returned screen with
+`Minecraft.getInstance().setScreenAndShow(...)`.
 
 `create(parent)` opens a selection screen for every registered config.
 `create(parent, "example_mod")` opens one config by ID and returns `null` when
@@ -408,7 +407,7 @@ editor open and displays `Saved` plus any restart status. Done returns to the
 parent after a successful save. Cancel discards edits since the last successful
 save. Save errors and validation errors remain on the screen.
 Restart-required values show their normal configured/effective behavior after
-save: the configured value changes, while the effective value waits for restart.
+save. Save sets the configured value. The effective value changes at the next game start.
 
 Use the search field to filter by setting path or description. Filtering keeps
 unsaved edits. Reset all stages each declared default, including defaults for
@@ -426,7 +425,7 @@ editor. String lists provide item add and remove controls.
 Syrup Library registers isolated config factories for the owning mod on Fabric,
 Forge, and NeoForge. A consuming mod does not need to add a second bridge. The
 default owner is the config ID, so a spec named `example_mod` appears under
-that mod. For a different filename, set the owner explicitly:
+that mod. For a different filename, set the owner explicitly.
 
 ```java
 ConfigSpec.builder("example_mod_client")
@@ -434,14 +433,28 @@ ConfigSpec.builder("example_mod_client")
 ```
 
 Register every config spec before loader setup completes. A mod with multiple
-specs receives one config button; `SyrupConfigScreen.createForMod(parent,
+specs receives one config button. `SyrupConfigScreen.createForMod(parent,
 "example_mod")` opens the only config directly or shows a selector containing
 only that mod's configs. The existing `create(parent)` selector remains
 available for a deliberate library-wide diagnostic screen. Do not call client
 classes from a dedicated-server entrypoint.
 
-Supported targets are Fabric 1.20.1, 1.21.1, 1.21.11, 26.2, 26.3, and 26.4; Forge
-1.20.1; and NeoForge 1.21.1, 1.21.11, 26.2, 26.3, and 26.4. Fabric's optional ModMenu
-development versions are 7.2.2, 11.0.3, 17.0.0, 20.0.1, 21.0.0-beta.1, and 22.0.0-rc.1 for those Fabric
-targets. ModMenu is a compile-only dependency and is available in development runs.
-It is not bundled with Syrup Library.
+### Fabric Mod Menu development versions
+
+The Fabric builds use Mod Menu at compile time and include it on the development runtime classpath.
+Install Mod Menu separately to use the config button in a normal game instance.
+
+| Fabric target prefix | Mod Menu |
+|---|---|
+| 1.20.1 | 7.2.2 |
+| 1.20.2 | 8.0.1 |
+| 1.21.1 | 11.0.3 |
+| 1.21.2 | 12.0.0 |
+| 1.21.6 | 15.0.2 |
+| 1.21.11 | 17.0.0 |
+| 26.1 | 18.0.2 |
+| 26.2 | 20.0.5 |
+| 26.3 | 21.0.3 |
+| 26.4 | 22.0.0-rc.1 |
+
+See the [build target table](../../development.md#build-targets) for Minecraft release ranges.

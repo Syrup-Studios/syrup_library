@@ -56,8 +56,16 @@ public final class NeoForgeArmorLayer {
             //?} else {
             Gui gui = minecraft.gui;
             //?}
-            if (minecraft.player != null && ArmorBarHook.render(graphics, graphics.guiHeight() - gui.leftHeight)) {
+            if (minecraft.player == null) return;
+            var result = ArmorBarHook.render(graphics, graphics.guiHeight() - gui.leftHeight);
+            if (result == ArmorBarHook.RenderResult.DRAWN) {
                 gui.leftHeight += 10;
+            } else if (result == ArmorBarHook.RenderResult.VANILLA) {
+                //? if >=26.4 {
+                original.render(graphics);
+                //?} else {
+                original.render(graphics, deltaTracker);
+                //?}
             }
         });
     }

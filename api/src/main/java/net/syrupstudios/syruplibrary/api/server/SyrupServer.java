@@ -50,6 +50,7 @@ public interface SyrupServer {
     /**
      * Searches for a safe, non-fluid landing location in {@code dimension} within
      * {@code [minDistance, maxDistance]} blocks of {@code (centerX, centerZ)}, clamped to the world border.
+     * The destination needs ground support at foot level and space for a standing player.
      * Returns empty if the dimension is not loaded or no safe spot is found within {@code maxAttempts}.
      *
      * @throws IllegalArgumentException if {@code dimension} is null or blank, {@code centerX} or {@code centerZ}

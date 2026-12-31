@@ -54,8 +54,8 @@ public final class FabricPlatformImpl implements Platform {
     @Override
     public Predicate<CommandSourceStack> commandPermission(String modId, String node,
                                                            Predicate<CommandSourceStack> fallback) {
-        // The Fabric Permissions API is used on every version, so node names match the other loaders.
-        // It is not bundled. Permission mods such as LuckPerms provide it.
+        // Use the optional Fabric Permissions API v0 on every Fabric target.
+        // Dot-separated keys match the keys on Forge and NeoForge.
         if (!FabricLoader.getInstance().isModLoaded("fabric-permissions-api-v0")) return fallback;
         String key = modId + "." + node;
         return source -> luckoPermission(source, key, fallback);

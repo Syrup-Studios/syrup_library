@@ -178,7 +178,7 @@ public final class ConfigSpec extends ConfigContainer {
             return this;
         }
 
-        /** Builds an unregistered spec; values and sections may be declared until registration. */
+        /** Builds a spec. You can declare values and sections until you register it. */
         public ConfigSpec build() {
             return new ConfigSpec(id, ownerId, header, remotelyEditable);
         }

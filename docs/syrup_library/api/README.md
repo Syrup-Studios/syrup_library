@@ -9,20 +9,20 @@ The version-free API is a small Java library. It does not contain Minecraft or l
 implements it for each Minecraft version and loader. A mod that uses only this API can ship one jar for all
 supported versions and loaders.
 
-The API has these parts:
+The API has these parts.
 
-- Plugins: the entrypoint that Syrup Library calls at mod loading.
-- Commands: declare commands and argument types.
-- Events: react to server and player events.
-- Players, servers, and locations: read and change players, and move them.
+- Syrup Library calls plugins when it loads mods.
+- Declare commands and argument types.
+- Listen for server and player events.
+- Read server and player data, change player state, and move players.
 
 Use the API when you want one jar. If your mod needs classes from one Minecraft version, use the versioned
 Syrup Library classes instead.
 
 ## Dependency
 
-The API is published as `net.syrupstudios:syrup_library-api`. Compile against it. Do not bundle it in your jar.
-Syrup Library provides the API classes at runtime, so users must install Syrup Library with your mod.
+Use `net.syrupstudios:syrup_library-api` as a compile-only dependency.
+Users must install Syrup Library with your mod to provide the API classes at runtime.
 
 On Forge and NeoForge, the nested API jar loads as a game library. Its manifest sets `FMLModType: GAMELIBRARY`.
 This lets the API find the library and plugin services in the game layer.
@@ -33,18 +33,17 @@ repositories {
 }
 
 dependencies {
-    compileOnly("net.syrupstudios:syrup_library-api:<version>")
+    compileOnly("net.syrupstudios:syrup_library-api:0.8.1")
 }
 ```
 
-Replace `<version>` with the API version that you want. The API compiles with Java 17. Set your mod to target
-Java 17. A universal jar must target Java 17 to run on Minecraft 1.20.x.
+This example uses the repository target version. Set your mod to target Java 17 to support all [supported releases](../../development.md#build-targets).
 
-The API uses Brigadier, Gson, and SLF4J. The API build treats them as compile-only, so they are not in the API jar.
+The API jar includes relocated Adventure classes. The API builds against Brigadier, Gson, SLF4J, and JSON5 Java as compile-only dependencies.
 
 ## Plugin entrypoint
 
-Create a class that implements `SyrupPlugin`:
+Create a class that implements `SyrupPlugin`.
 
 ```java
 package com.example.mymod;
@@ -61,13 +60,13 @@ public final class MyModPlugin implements SyrupPlugin {
 
 Syrup Library calls `onInitialize` once, during mod loading, before any server starts.
 
-List the plugin class in a service file. The file name is the full name of the interface:
+List the plugin class in a service file. The file name is the full name of the interface.
 
 ```text
 src/main/resources/META-INF/services/net.syrupstudios.syruplibrary.api.SyrupPlugin
 ```
 
-The file contains one line with the full class name:
+The file contains one line with the full class name.
 
 ```text
 com.example.mymod.MyModPlugin
@@ -77,7 +76,7 @@ Each plugin needs its own line in this file. Syrup Library finds plugins with `S
 
 ## Mod metadata
 
-A universal jar needs metadata for each loader. Put these files in the jar:
+A universal jar needs metadata for each loader. Put these files in the jar.
 
 | File | Loader |
 |---|---|
@@ -85,12 +84,11 @@ A universal jar needs metadata for each loader. Put these files in the jar:
 | `META-INF/mods.toml` | Forge |
 | `META-INF/neoforge.mods.toml` | NeoForge |
 
-Each file must list `syrup_library` as a dependency. The mod ID of Syrup Library is `syrup_library`.
+Each file must list `syrup_library` as a dependency.
 
-Forge and NeoForge also need a class with the `@Mod` annotation. Use an empty class for each loader. The
-class does not need to do anything. Syrup Library runs your code through the plugin.
+Forge and NeoForge each need an empty class with the `@Mod` annotation. Syrup Library calls your plugin during mod loading.
 
-Forge:
+### Forge
 
 ```java
 package com.example.mymod.forge;
@@ -102,7 +100,7 @@ public final class MyModForge {
 }
 ```
 
-NeoForge:
+### NeoForge
 
 ```java
 package com.example.mymod.neoforge;
@@ -123,13 +121,13 @@ you want the output to run on Java 17.
 
 ## Adventure text
 
-The API uses Adventure for text. Syrup Library relocates Adventure to this package:
+The API uses Adventure for text. Syrup Library relocates Adventure to this package.
 
 ```text
 net.syrupstudios.syruplibrary.libs.kyori
 ```
 
-Import Adventure classes from the relocated package. For example:
+Import Adventure classes from the relocated package. Use the imports shown here.
 
 ```java
 import net.syrupstudios.syruplibrary.libs.kyori.adventure.text.Component;
@@ -147,12 +145,12 @@ Use `withRotation(yaw, pitch)` to get a copy with another rotation.
 
 ### Save with Gson
 
-`SyrupLocation` converts to and from Gson objects. Use these methods to store a location in a JSON file:
+`SyrupLocation` converts to and from Gson objects. Use these methods to store a location in a JSON file.
 
 - `JsonObject toJson()` returns the location as a JSON object.
 - `static SyrupLocation fromJson(JsonObject json)` reads a location from a JSON object.
 
-The JSON object has this form:
+The example shows the JSON fields.
 
 ```json
 {
@@ -163,7 +161,7 @@ The JSON object has this form:
 }
 ```
 
-`fromJson` throws `IllegalArgumentException` when:
+`fromJson` throws `IllegalArgumentException` in these cases.
 
 - `dim` is missing or is not a string.
 - `pos` is missing or does not have three numbers.
@@ -177,7 +175,7 @@ API changes between Minecraft versions, so a jar built for one version can fail 
 The `net.syrupstudios.syruplibrary.api.nbt` package holds a version-free NBT tree. It has no Minecraft classes.
 Use it to read and write compound data, such as the player data files of a mod.
 
-The package has these types. All of them implement `SyrupTag`:
+The package has these types. All of them implement `SyrupTag`.
 
 | Type | Holds |
 |---|---|
@@ -187,7 +185,10 @@ The package has these types. All of them implement `SyrupTag`:
 | `SyrupNumber` | A number. Its kind is `BYTE`, `SHORT`, `INT`, `LONG`, `FLOAT`, or `DOUBLE`. |
 | `SyrupArray` | A byte, int, or long array. Its kind is `BYTE`, `INT`, or `LONG`. |
 
-`SyrupCompound` has these main methods:
+Compounds and lists can share child tags. Adding a child that would create a cycle throws an
+`IllegalArgumentException`.
+
+`SyrupCompound` has these main methods.
 
 - `put(key, tag)` and `get(key)` store and read any tag. `get` returns an `Optional<SyrupTag>`.
 - `putByte`, `putShort`, `putInt`, `putLong`, `putFloat`, `putDouble`, `putString`, `putByteArray`,
@@ -201,7 +202,7 @@ The package has these types. All of them implement `SyrupTag`:
 - `contains(key)`, `remove(key)`, and `keys()` check, delete, and list the keys.
 - `copy()` returns a deep copy.
 
-`SyrupSnbt` converts a compound to and from the text form that Minecraft uses for `CompoundTag.toString()`:
+`SyrupSnbt` converts a compound to and from the text form that Minecraft uses for `CompoundTag.toString()`.
 
 - `SyrupSnbt.parse(text)` returns a `SyrupCompound`. It accepts quoted and unquoted keys and strings, the number
   suffixes `b`, `s`, `L`, `f`, and `d`, `true` and `false` as bytes, and the `[B;`, `[I;`, and `[L;` array forms.
@@ -224,8 +225,7 @@ String text = SyrupSnbt.write(data, false);
 
 `SyrupPlayer` is a handle to a player by UUID. The handle stays valid after a respawn or a dimension change.
 
-Most methods throw `IllegalStateException` when the player is offline. These methods do nothing when the player
-is offline:
+Most methods throw `IllegalStateException` when the player is offline. The following methods do nothing in that case.
 
 - `sendMessage`
 - `sendActionBar`
@@ -237,17 +237,16 @@ server thread.
 timer is above zero, which happens after the player takes damage. Both methods throw `IllegalStateException`
 when the player is offline.
 
-`SyrupPlayer` also has methods for player state and abilities (all throw `IllegalStateException` when the player
-is offline):
+The player state and ability methods below throw `IllegalStateException` when the player is offline.
 
-- Health, food, and fire: `health()`, `maxHealth()`, `setHealth(float)`, `setFoodLevel(int)`,
+- **Health, food, and fire.** `health()`, `maxHealth()`, `setHealth(float)`, `setFoodLevel(int)`,
   `setSaturation(float)`, and `clearFire()`.
-- Display name: `displayName()` reads the player's current display name as plain text, and
+- **Display name.** `displayName()` reads the player's current display name as plain text, and
   `refreshDisplayName()` broadcasts an updated display name to all online players.
-- Abilities and game mode: `canFly()`, `setCanFly(boolean)`, `isFlying()`, `setFlying(boolean)`,
+- **Abilities and game mode.** `canFly()`, `setCanFly(boolean)`, `isFlying()`, `setFlying(boolean)`,
   `isInvulnerable()`, `setInvulnerable(boolean)`, `isCreativeOrSpectator()`, and `isSpectator()`.
-- Connection: `disconnect(Component)` disconnects the online player with the given reason.
-- Speed boost: `speedBoostPercent(String)` (or `speedBoostPercent(String, UUID)`) and
+- **Connection.** `disconnect(Component)` disconnects the online player with the given reason.
+- **Speed boost.** `speedBoostPercent(String)` (or `speedBoostPercent(String, UUID)`) and
   `setSpeedBoostPercent(String, double)` (or `setSpeedBoostPercent(String, UUID, double)`) read or set a
   permanent multiplicative modifier on movement speed. `speedBoostPercent` returns `OptionalDouble.empty()`
   when the player has no movement speed attribute, `0.0` when absent, or the percentage when present.
@@ -255,28 +254,31 @@ is offline):
   Pass `0.0` to remove the modifier. The optional `UUID` is used on UUID-based Minecraft versions below 1.21
   to keep existing saved modifiers compatible. Keys without a namespace use `minecraft:`. Invalid keys or
   non-finite values throw `IllegalArgumentException`.
-- Raycast: `raycastTopBlock(double maxDistance)` traces from the player's eye position along the look direction
+- **Raycast.** `raycastTopBlock(double maxDistance)` traces from the player's eye position along the look direction
   up to `maxDistance`. It returns empty when no block is hit, or the top-of-column landing position keeping the
   player's dimension, yaw, and pitch. It throws `IllegalArgumentException` when `maxDistance` is not finite or
   not positive.
-- Menus and inventory:
-  - `openWorkstation(SyrupWorkstation, Component)` opens a virtual workstation menu (`CRAFTING`, `ANVIL`,
-    `SMITHING`, `STONECUTTER`, `GRINDSTONE`, `LOOM`, or `CARTOGRAPHY`).
-  - `openTrashcan(Component)` opens a 27-slot chest menu that clears its items when closed.
-  - `openEnderChest(SyrupPlayer owner, Component)` opens a 27-slot menu backed by the owner's ender chest.
-  - `openInventoryView(SyrupPlayer target, Component)` opens a 45-slot view of the target's armor, offhand,
-    and main inventory.
-  - `captureInventoryItems(boolean hotbarOnly)` serializes non-empty items from the hotbar or the full
-    inventory into `SyrupCompound` tags.
-  - `giveItems(List<SyrupCompound> items, boolean dropExcess)` decodes and adds items to the player's
-    inventory, optionally dropping excess items on the ground, and returns the count of valid items given.
-  - `equipMainHandAsHat()` moves one item from the main hand to the head slot and returns a `SyrupHatResult`
-    (`SUCCESS`, `EMPTY_HAND`, or `BINDING_CURSE`).
+
+### Menus and inventory
+
+- `openWorkstation(SyrupWorkstation, Component)` opens a virtual workstation menu (`CRAFTING`, `ANVIL`,
+  `SMITHING`, `STONECUTTER`, `GRINDSTONE`, `LOOM`, or `CARTOGRAPHY`).
+- `openTrashcan(Component)` opens a 27-slot chest menu that clears its items when closed.
+- `openEnderChest(SyrupPlayer owner, Component)` opens a 27-slot menu backed by the owner's ender chest.
+- `openInventoryView(SyrupPlayer target, Component)` opens a 45-slot view of the target's armor, offhand,
+  and main inventory.
+- `captureInventoryItems(boolean hotbarOnly)` serializes non-empty items from the hotbar or the full
+  inventory into `SyrupCompound` tags.
+- `giveItems(List<SyrupCompound> items, boolean dropExcess)` decodes and adds items to the player's
+  inventory and can drop excess items on the ground. It counts input stacks that were given at least
+  in part. A stack counts once when some of it goes into the inventory and the rest drops.
+- `equipMainHandAsHat()` moves one item from the main hand to the head slot and returns a `SyrupHatResult`
+  (`SUCCESS`, `EMPTY_HAND`, or `BINDING_CURSE`).
 
 Use `SyrupServer.player(uuid)` or `SyrupServer.player(name)` to find an online player. Use
 `SyrupServer.offlinePlayer(uuid, name)` to get a handle for a player who may be offline.
 
-`teleport` returns one of these results from `SyrupTeleportResult`:
+`teleport` returns one of these results from `SyrupTeleportResult`.
 
 | Result | Meaning |
 |---|---|
@@ -289,7 +291,7 @@ Use `SyrupServer.player(uuid)` or `SyrupServer.player(name)` to find an online p
 ## Server
 
 `Syrup.server()` returns the running server, or an empty result when no server runs. `SyrupServer` has these
-main methods:
+main methods.
 
 - `onlinePlayers()` lists the online players.
 - `broadcast(Component)` sends a message to all players.
@@ -298,10 +300,11 @@ main methods:
 - `worldBorder(dimension)` returns a `SyrupWorldBorder` with the dimension's border center and bounds (`centerX`,
   `centerZ`, `minX`, `maxX`, `minZ`, `maxZ`), or empty when the dimension is not loaded.
 - `findSafeRandomLocation(dimension, centerX, centerZ, minDistance, maxDistance, maxAttempts, avoidOceans, yaw, pitch)`
-  searches for a safe, non-fluid landing spot within `[minDistance, maxDistance]` blocks of `(centerX, centerZ)`
-  inside the world border. It can skip ocean biomes in open-sky dimensions, supports ceiling dimensions such as the
-  Nether, and returns empty when the dimension is not loaded or no safe spot is found within `maxAttempts`. Invalid
-  distances, non-positive `maxAttempts`, blank dimensions, or non-finite numbers throw `IllegalArgumentException`.
+  searches for a landing spot within `[minDistance, maxDistance]` blocks of `(centerX, centerZ)` inside
+  the world border. A landing spot needs solid support at foot level and clear space without fluids.
+  The search can skip ocean biomes in open-sky dimensions. It also works in dimensions with a ceiling, such as the Nether.
+  It returns empty when the dimension is unloaded or the search reaches `maxAttempts` without a safe result.
+  Invalid distances, non-positive `maxAttempts`, blank dimensions, and non-finite numbers cause an `IllegalArgumentException`.
 - `cachedPlayerId(name)`, `cachedPlayerName(uuid)`, and `cachedProfile(name)` look up a player in the profile
   cache. `cachedProfile` returns a `SyrupProfile` with the UUID and the name as the cache stores it. All three
   methods return an empty result when the cache does not hold the entry.
@@ -317,7 +320,7 @@ thread.
 
 ## Commands
 
-Declare commands during initialization with `SyrupCommandRegistrar.register`:
+Declare commands during initialization with `SyrupCommandRegistrar.register`.
 
 ```java
 import net.syrupstudios.syruplibrary.api.command.SyrupCommandRegistrar;
@@ -377,7 +380,7 @@ Use `SyrupArguments` for Minecraft argument types. Each type works on every supp
 The position is resolved against the source. Relative coordinates such as `~ ~ ~` use the source position and
 dimension. The player argument accepts a name or a selector such as `@s`.
 
-Example:
+This example reads the selected player.
 
 ```java
 import net.syrupstudios.syruplibrary.api.command.SyrupArguments;
@@ -396,7 +399,7 @@ The `get` methods throw a Brigadier `CommandSyntaxException`. Let it leave your 
 
 ## Events
 
-`SyrupEvents` has these events:
+`SyrupEvents` has these events.
 
 | Event | Listener type | When it runs |
 |---|---|---|
@@ -413,7 +416,7 @@ The `get` methods throw a Brigadier `CommandSyntaxException`. Let it leave your 
 | `PLAYER_DISPLAY_NAME` | `Consumer<SyrupDisplayNameEvent>` | When a player's display name or tab list name is built. Use `setNickname`, `prependPrefix`, and `appendSuffix` to change it. |
 | `PLAYER_VANILLA_TELEPORT` | `Consumer<SyrupPlayer>` | Before the vanilla `/tp` command moves a player. |
 
-Add a listener in `onInitialize`:
+Add a listener in `onInitialize`.
 
 ```java
 import net.syrupstudios.syruplibrary.api.event.SyrupEvents;
@@ -429,6 +432,6 @@ listeners still run.
 ## Related guides
 
 - [Client API](../client-api/README.md) covers client plugins, resources, and armor bar drawing.
-- [Commands](../commands/README.md): permission nodes and command rules.
-- [Teleports](../teleport/README.md): capture and teleport locations with the versioned library.
-- [Player profiles](../profiles/README.md): resolve and cache player profiles.
+- [Permission nodes and command rules](../commands/README.md)
+- [Teleports with the versioned library](../teleport/README.md)
+- [Player profile lookup and caching](../profiles/README.md)

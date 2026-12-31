@@ -24,6 +24,7 @@ public final class RegisteredConfig {
     private final Path path;
     private final ConfigLoadResult initialResult;
     private volatile ConfigState state;
+    private Map<ConfigValue<?>, Object> diskValues = Map.of();
 
     RegisteredConfig(ConfigSpec spec, Path path) {
         this.spec = spec;
@@ -91,7 +92,7 @@ public final class RegisteredConfig {
             return new ConfigUpdateResult(true, issues, null);
         }
         try {
-            DefaultJson5Writer.save(spec, path, values);
+            diskValues = DefaultJson5Writer.save(spec, path, values, diskValues);
         } catch (Exception exception) {
             issues.add(error(path.toString(), "Could not save configuration: " + exception.getMessage(), null));
             return new ConfigUpdateResult(false, issues, exception);
@@ -119,7 +120,7 @@ public final class RegisteredConfig {
     /** Saves the latest configured values with an atomic file replacement. */
     public synchronized ConfigSaveResult save() {
         try {
-            DefaultJson5Writer.save(spec, path, state.configured().values());
+            diskValues = DefaultJson5Writer.save(spec, path, state.configured().values(), diskValues);
             return new ConfigSaveResult(true, List.of(), null);
         } catch (Exception exception) {
             ConfigIssue issue = error(path.toString(), "Could not save configuration: " + exception.getMessage(), null);
@@ -136,8 +137,10 @@ public final class RegisteredConfig {
     /** Returns the absolute JSON5 file path. */
     public Path path() { return path; }
 
-    /** Returns one active value; use snapshot() for related reads. */
+    /** Returns one active value. Use {@link #snapshot()} to read related values together. */
     public <T> T get(ConfigValue<T> value) { return snapshot().get(value); }
+
+    void rememberDiskValues(Map<ConfigValue<?>, Object> values) { diskValues = values; }
 
     ConfigState currentState() { return state; }
     void publish(ConfigState next) { state = next; }

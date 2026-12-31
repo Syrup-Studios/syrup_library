@@ -16,4 +16,4 @@ CompoundTag data = ItemStackData.read(stack);
 ItemStackData.update(stack, tag -> tag.putString("owner", playerName));
 ```
 
-`read` returns a defensive copy. Changes to that copy do not change the item. Pass changes to `update`; it reads a copy, applies the consumer, then writes the result back to the stack. Use the Minecraft-version-specific custom data representation through this API.
+`read` returns a defensive copy. Changes to that copy do not change the item. Pass changes to `update`. It reads a copy, calls the consumer, and writes the result back to the stack.

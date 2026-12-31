@@ -36,7 +36,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 public final class FabricSyrupLibraryClient implements ClientModInitializer {
     //? if >=1.21.11 {
-    /*private boolean armorDrawn;
+    /*private ArmorBarHook.RenderResult armorResult = ArmorBarHook.RenderResult.VANILLA;
     *///?}
 
     @Override
@@ -60,9 +60,7 @@ public final class FabricSyrupLibraryClient implements ClientModInitializer {
         HudElementRegistry.replaceElement(VanillaHudElements.ARMOR_BAR, original -> new HudElement() {
             @Override
             public void update(DeltaTracker deltaTracker) {
-                if (!ArmorBarHook.active()) {
-                    original.update(deltaTracker);
-                }
+                original.update(deltaTracker);
             }
 
             @Override
@@ -84,8 +82,8 @@ public final class FabricSyrupLibraryClient implements ClientModInitializer {
         });
         //?}
         HudStatusBarHeightRegistry.addLeft(VanillaHudElements.ARMOR_BAR, player -> {
-            if (ArmorBarHook.active()) {
-                return armorDrawn ? 10 : 0;
+            if (ArmorBarHook.active() && armorResult != ArmorBarHook.RenderResult.VANILLA) {
+                return armorResult == ArmorBarHook.RenderResult.DRAWN ? 10 : 0;
             }
             return player.getArmorValue() > 0 ? 10 : 0;
         });
@@ -96,7 +94,7 @@ public final class FabricSyrupLibraryClient implements ClientModInitializer {
     //?} else {
     private boolean renderArmorBar(GuiGraphics graphics) {
     //?}
-        armorDrawn = false;
+        armorResult = ArmorBarHook.RenderResult.VANILLA;
         if (!ArmorBarHook.active()) {
             return false;
         }
@@ -106,9 +104,9 @@ public final class FabricSyrupLibraryClient implements ClientModInitializer {
             // The height includes this row from Fabric API for 26.3 onward.
             top -= 10;
             //?}
-            armorDrawn = ArmorBarHook.render(graphics, top);
+            armorResult = ArmorBarHook.render(graphics, top);
         }
-        return true;
+        return armorResult != ArmorBarHook.RenderResult.VANILLA;
     }
     *///?}
 

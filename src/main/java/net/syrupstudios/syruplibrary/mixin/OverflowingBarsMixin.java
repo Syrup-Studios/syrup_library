@@ -44,8 +44,7 @@ abstract class OverflowingBarsMixin {
                                                 boolean rowCount, CallbackInfo ci) {
         int top = graphics.guiHeight() - leftHeight;
     *///?}
-        if (ArmorBarHook.active()) {
-            ArmorBarHook.render(graphics, top);
+        if (ArmorBarHook.render(graphics, top) != ArmorBarHook.RenderResult.VANILLA) {
             ci.cancel();
         }
     }
