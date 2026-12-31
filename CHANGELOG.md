@@ -11,3 +11,6 @@
 - NBT compounds and lists now reject a tag that contains itself.
 - The profile cache now has a limit of 1,024 entries. Fixed parallel profile lookups that could update a cleared cache.
 - Forge and NeoForge JARs no longer contain unused mixin configs.
+- Fixed `/hat` on Fabric 1.21.5. It stopped the server when the player already wore a helmet.
+- Fixed armor data and custom item data on Fabric 1.21.5.
+- Fixed the armor bar replacement with Overflowing Bars on Fabric 1.21.1.

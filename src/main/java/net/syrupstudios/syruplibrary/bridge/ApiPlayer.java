@@ -399,7 +399,8 @@ final class ApiPlayer implements SyrupPlayer {
             return SyrupHatResult.EMPTY_HAND;
         }
         ItemStack headItem = player.getItemBySlot(EquipmentSlot.HEAD).copy();
-        if (!headItem.isEmpty() && !player.isCreative() && hasBindingCurse(headItem)) {
+        if (!headItem.isEmpty() && player.gameMode.getGameModeForPlayer() != GameType.CREATIVE
+                && hasBindingCurse(headItem)) {
             return SyrupHatResult.BINDING_CURSE;
         }
         if (handItem.getCount() > 1) {

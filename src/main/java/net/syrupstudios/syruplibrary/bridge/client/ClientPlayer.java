@@ -12,6 +12,7 @@ import net.syrupstudios.syruplibrary.api.client.SyrupClientPlayer;
 //? if >=1.20.5 {
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.syrupstudios.syruplibrary.item.ItemComponents;
 //?} else {
 /*import net.minecraft.world.item.DyeableLeatherItem;
 *///?}
@@ -67,7 +68,7 @@ final class ClientPlayer implements SyrupClientPlayer {
         String assetId = null;
         int points = 0;
         //? if >=1.21.2 {
-        /*Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        /*Equippable equippable = ItemComponents.get(stack, DataComponents.EQUIPPABLE);
         if (equippable != null && equippable.slot() == slot) {
             assetId = equipmentAsset(equippable);
             points = armorPoints(stack, slot);
@@ -90,7 +91,7 @@ final class ClientPlayer implements SyrupClientPlayer {
         Integer dyeColor = null;
         if (assetId != null && ("minecraft:leather".equals(assetId) || path.startsWith("leather_"))) {
             //? if >=1.20.5 {
-            var dyed = stack.get(DataComponents.DYED_COLOR);
+            var dyed = ItemComponents.get(stack, DataComponents.DYED_COLOR);
             dyeColor = dyed == null ? DyedItemColor.LEATHER_COLOR : dyed.rgb();
             //?} else {
             /*if (stack.getItem() instanceof DyeableLeatherItem leather) dyeColor = leather.getColor(stack);
@@ -118,7 +119,7 @@ final class ClientPlayer implements SyrupClientPlayer {
 
     //? if >=1.21.2 {
     /*private static int armorPoints(ItemStack stack, EquipmentSlot slot) {
-        ItemAttributeModifiers modifiers = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        ItemAttributeModifiers modifiers = ItemComponents.get(stack, DataComponents.ATTRIBUTE_MODIFIERS);
         if (modifiers == null) return 0;
 
         // Compute the contribution from a base armor value of zero.
@@ -185,7 +186,7 @@ final class ClientPlayer implements SyrupClientPlayer {
 
     private static SyrupArmorTrim trim(LocalPlayer player, ItemStack stack) {
         //? if >=1.20.5 {
-        ArmorTrim trim = stack.get(DataComponents.TRIM);
+        ArmorTrim trim = ItemComponents.get(stack, DataComponents.TRIM);
         //?} elif >=1.20.2 {
         /*ArmorTrim trim = ArmorTrim.getTrim(player.level().registryAccess(), stack, false).orElse(null);
         *///?} else {

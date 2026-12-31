@@ -10,9 +10,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if <1.21 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
+/*import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 *///?}
 
 @Mixin(Gui.class)
@@ -23,18 +22,14 @@ abstract class FabricArmorMixin {
         ArmorBarHook.beginRender();
     }
 
-    @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/player/Player;getArmorValue()I"))
-    private int syrupLibrary$vanillaArmorValue(Player player, Operation<Integer> original,
-                                               @Local(argsOnly = true) GuiGraphics graphics,
-                                               @Local(index = 17) int armorTop) {
-        //? if >=1.20.2 {
-        // Overflowing Bars can wrap the same call and draw its rows here.
-        int armorValue = original.call(player);
-        return ArmorBarHook.render(graphics, armorTop) == ArmorBarHook.RenderResult.VANILLA ? armorValue : 0;
-        //?} else {
-        return ArmorBarHook.render(graphics, armorTop) == ArmorBarHook.RenderResult.VANILLA ? original.call(player) : 0;
-        //?}
+    // Overflowing Bars changes the armor value and can draw its row before this point.
+    @Inject(method = "renderPlayerHealth", at = @At(value = "INVOKE_STRING",
+            target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V", args = "ldc=armor"))
+    private void syrupLibrary$renderArmor(GuiGraphics graphics, CallbackInfo ci, @Local(index = 17) int armorTop,
+                                          @Local(index = 19) LocalIntRef armorValue) {
+        if (ArmorBarHook.render(graphics, armorTop) != ArmorBarHook.RenderResult.VANILLA) {
+            armorValue.set(0);
+        }
     }
     *///?} else {
     @Inject(method = "renderArmor", at = @At("HEAD"), cancellable = true)

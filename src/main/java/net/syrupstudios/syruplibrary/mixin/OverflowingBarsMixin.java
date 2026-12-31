@@ -19,23 +19,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
 //? if <1.21 {
-@Mixin(targets = "fuzs.overflowingbars.client.handler.BarOverlayRenderer", remap = false)
-//?} elif <26 {
-/*@Mixin(targets = "fuzs.overflowingbars.client.gui.BarOverlayRenderer", remap = false)
-*///?} else {
+/*@Mixin(targets = "fuzs.overflowingbars.client.handler.BarOverlayRenderer", remap = false)
+*///?} elif <26 {
+@Mixin(targets = "fuzs.overflowingbars.client.gui.BarOverlayRenderer", remap = false)
+//?} else {
 /*@Mixin(targets = "fuzs.overflowingbars.common.client.gui.BarOverlayRenderer", remap = false)
 *///?}
 abstract class OverflowingBarsMixin {
     @Inject(method = "renderArmorLevelBar", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     //? if <1.21 {
-    private static void syrupLibrary$renderArmor(GuiGraphics graphics, int width, int height, Minecraft minecraft,
+    /*private static void syrupLibrary$renderArmor(GuiGraphics graphics, int width, int height, Minecraft minecraft,
                                                 int leftHeight, boolean rowCount, boolean unmodified, CallbackInfo ci) {
         int top = height - leftHeight;
-    //?} elif <1.21.6 {
-    /*private static void syrupLibrary$renderArmor(Minecraft minecraft, GuiGraphics graphics, int leftHeight,
+    *///?} elif <1.21.6 {
+    private static void syrupLibrary$renderArmor(Minecraft minecraft, GuiGraphics graphics, int leftHeight,
                                                 boolean rowCount, boolean unmodified, CallbackInfo ci) {
         int top = graphics.guiHeight() - leftHeight;
-    *///?} elif <26 {
+    //?} elif <26 {
     /*private static void syrupLibrary$renderArmor(GuiGraphics graphics, Player player, int leftHeight,
                                                 boolean rowCount, CallbackInfo ci) {
         int top = graphics.guiHeight() - leftHeight;

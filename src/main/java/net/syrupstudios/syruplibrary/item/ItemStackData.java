@@ -17,7 +17,8 @@ public final class ItemStackData {
     /** Reads custom data into a defensive copy. */
     public static CompoundTag read(ItemStack stack) {
         //? if >=1.21 {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        CustomData data = ItemComponents.get(stack, DataComponents.CUSTOM_DATA);
+        return data == null ? new CompoundTag() : data.copyTag();
         //?} else {
         /*CompoundTag tag = stack.getTag();
         return tag == null ? new CompoundTag() : tag.copy();

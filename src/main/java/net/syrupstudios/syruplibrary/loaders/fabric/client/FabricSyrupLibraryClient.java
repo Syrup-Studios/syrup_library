@@ -99,9 +99,11 @@ public final class FabricSyrupLibraryClient implements ClientModInitializer {
             return false;
         }
         if (Minecraft.getInstance().player != null) {
+            // Report no height for this row while the code measures the rows below it.
+            armorResult = ArmorBarHook.RenderResult.HIDDEN;
             int top = graphics.guiHeight() - HudStatusBarHeightRegistry.getHeight(VanillaHudElements.ARMOR_BAR);
             //? if >=26.3 {
-            // The height includes this row from Fabric API for 26.3 onward.
+            // From 26.3, the Fabric API height includes the height that this row reports, which is zero here.
             top -= 10;
             //?}
             armorResult = ArmorBarHook.render(graphics, top);
